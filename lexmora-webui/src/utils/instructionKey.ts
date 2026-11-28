@@ -46,20 +46,6 @@ export function buildInstructionKey(ctx: InstructionContext): string | null {
       }
       return `translate-${dir}-${mode}`
     }
-    case 'cursor': {
-      const dir = normalizeDirection(ctx.direction ?? '')
-      const mode = normalizeSlug(ctx.mode ?? '')
-      if (dir !== 'persian-english') return null
-      if (mode !== 'skill' && mode !== 'agent') return null
-      return `cursor-persian-english-${mode}`
-    }
-    case 'frontend': {
-      const dir = normalizeDirection(ctx.direction ?? '')
-      const mode = normalizeSlug(ctx.mode ?? '')
-      if (mode !== 'for-agent') return null
-      if (dir !== 'persian-english' && dir !== 'english-english') return null
-      return `frontend-${dir}-for-agent`
-    }
     case 'refine': {
       const style = normalizeSlug(ctx.style ?? ctx.mode ?? '')
       return style ? `refine-english-english-${style}` : null

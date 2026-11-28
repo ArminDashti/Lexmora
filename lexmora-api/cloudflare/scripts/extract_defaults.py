@@ -34,10 +34,6 @@ keys += [
     "compare-persian-persian",
     "grammar-english-english",
     "grammar-persian-persian",
-    "cursor-persian-english-skill",
-    "cursor-persian-english-agent",
-    "frontend-persian-english-for-agent",
-    "frontend-english-english-for-agent",
 ]
 
 defaults = {}

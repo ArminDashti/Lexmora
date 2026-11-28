@@ -48,8 +48,6 @@ Derived from instruction keys:
 | `translate-english-persian-{mode}` | Translate · English → Persian · mode |
 | `translate-persian-english-{mode}` | Translate · Persian → English · mode |
 | `translate-…-scientific-{topic}` | Translate · Scientific · topic |
-| `cursor-persian-english-{mode}` | Cursor · skill/agent |
-| `frontend-{dir}-for-agent` | Frontend · for-agent |
 | `refine-english-english-{style}` | Refine · style |
 | `term-english-english-{style}` | Term · style |
 | `compare-english-english` / `compare-persian-persian` | Compare · language |
@@ -65,7 +63,7 @@ Create new modes/styles on the Instructions page (`POST /instructions` with `ope
 
 ```json
 {
-  "operation": "translate|cursor|frontend|simplify|term|refine|symptoms|compare|grammar",
+  "operation": "translate|simplify|term|refine|symptoms|compare|grammar",
   "text": "...",
   "text1": "...",
   "text2": "...",
@@ -85,8 +83,6 @@ Only include fields relevant to the selected operation. Modes/styles must exist 
 | Operation | Required fields | History type |
 |-----------|-----------------|--------------|
 | `translate` | `text`, `direction`, `mode` (+ `topic` if scientific; `movie_name` if movie) | `en_fa` / `fa_en` |
-| `cursor` | `text`, `direction`, `mode` | `cursor` |
-| `frontend` | `text`, `direction`, `mode` | `frontend` |
 | `simplify` | `text` | `simplify` |
 | `term` | `text`, `style` (`language` optional) | `term_en` / `term_fa` |
 | `refine` | `text`, `style` | `refine` |
@@ -113,4 +109,4 @@ Compare two words or phrases. Do not send `text`.
 
 ### Stats
 
-`StatsBucket` includes: `simplify`, `en_fa`, `fa_en`, `term`, `refine`, `symptoms`, `compare`, `grammar`, `cursor`, `frontend`, `total`.
+`StatsBucket` includes: `simplify`, `en_fa`, `fa_en`, `term`, `refine`, `symptoms`, `compare`, `grammar`, `total`.

@@ -72,7 +72,7 @@ Stored transform results.
 
 ## Allowed `history.type` values
 
-`simplify`, `en_fa`, `fa_en`, `term_en`, `term_fa`, `refine`, `symptoms`, `compare_en`, `compare_fa`, `grammar_en`, `grammar_fa`, `cursor`, `frontend`
+`simplify`, `en_fa`, `fa_en`, `term_en`, `term_fa`, `refine`, `symptoms`, `compare_en`, `compare_fa`, `grammar_en`, `grammar_fa`
 
 ## Indexes
 

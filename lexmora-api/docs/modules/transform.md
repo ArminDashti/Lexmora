@@ -17,8 +17,6 @@ Directions: `english-persian`, `persian-english`, `english-english`, `persian-pe
 | Operation | Params | Instruction key | History type |
 |-----------|--------|-----------------|--------------|
 | translate | direction + mode (+ topic when scientific) | `translate-{dir}-{mode}` or `…-scientific-{topic}` | en_fa / fa_en |
-| cursor | persian-english + skill\|agent | `cursor-persian-english-{mode}` | cursor |
-| frontend | persian-english\|english-english + for-agent | `frontend-{dir}-for-agent` | frontend |
 | simplify | — | `simplify-english-english` | Simplify |
 | term | style (+ optional language) | `term-english-english-{style}` | Term English / Persian |
 | refine | style | `refine-english-english-{style}` | Refine |

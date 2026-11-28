@@ -249,8 +249,6 @@ export interface StatsBucket {
   symptoms: number
   compare: number
   grammar: number
-  cursor: number
-  frontend: number
   total: number
 }
 

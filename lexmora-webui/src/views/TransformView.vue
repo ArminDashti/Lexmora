@@ -100,9 +100,9 @@ const text1Dir = computed(() => textDir(text1.value))
 const text2Dir = computed(() => textDir(text2.value))
 
 const resultDir = computed((): 'rtl' | 'ltr' | 'auto' => {
-  if (operation.value === 'translate' || operation.value === 'cursor' || operation.value === 'frontend') {
+  if (operation.value === 'translate') {
     if (direction.value === 'english-persian') return 'rtl'
-    if (direction.value === 'persian-english' || direction.value === 'english-english') return 'ltr'
+    if (direction.value === 'persian-english') return 'ltr'
   }
   if (operation.value === 'grammar' && language.value === 'fa') return 'rtl'
   if (operation.value === 'grammar' && language.value === 'en') return 'ltr'
@@ -198,26 +198,11 @@ function syncSecondaryFields() {
 function syncDirectionFromText(input: string) {
   if (!input.trim()) return
 
-  if (
-    (operation.value === 'translate' || operation.value === 'frontend') &&
-    directions.value.length
-  ) {
+  if (operation.value === 'translate' && directions.value.length) {
     const target = startsWithPersian(input) ? 'persian-english' : 'english-persian'
-    const fallback = startsWithPersian(input) ? 'persian-english' : 'english-english'
     if (directions.value.some((d) => d.value === target) && direction.value !== target) {
       direction.value = target
-    } else if (
-      directions.value.some((d) => d.value === fallback) &&
-      !directions.value.some((d) => d.value === target)
-    ) {
-      direction.value = fallback
     }
-    return
-  }
-
-  if (operation.value === 'cursor' && directions.value.length) {
-    const pe = directions.value.find((d) => d.value === 'persian-english')
-    if (pe) direction.value = pe.value
     return
   }
 
@@ -303,9 +288,6 @@ async function submit() {
       payload.mode = mode.value
       if (showTopicField.value) payload.topic = topic.value
       if (showMovieField.value) payload.movie_name = movieName.value
-    } else if (operation.value === 'cursor' || operation.value === 'frontend') {
-      payload.direction = direction.value
-      payload.mode = mode.value
     } else if (operation.value === 'term') {
       payload.style = style.value
       if (language.value) payload.language = language.value

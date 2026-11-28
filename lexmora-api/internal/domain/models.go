@@ -43,8 +43,6 @@ const (
 	HistoryTypeCompareFa HistoryType = "compare_fa"
 	HistoryTypeGrammarEn HistoryType = "grammar_en"
 	HistoryTypeGrammarFa HistoryType = "grammar_fa"
-	HistoryTypeCursor    HistoryType = "cursor"
-	HistoryTypeFrontend  HistoryType = "frontend"
 )
 
 func (t HistoryType) DisplayName() string {
@@ -71,10 +69,6 @@ func (t HistoryType) DisplayName() string {
 		return "Grammar English"
 	case HistoryTypeGrammarFa:
 		return "Grammar Persian"
-	case HistoryTypeCursor:
-		return "Cursor"
-	case HistoryTypeFrontend:
-		return "Frontend"
 	default:
 		return string(t)
 	}
@@ -103,8 +97,6 @@ type StatsBucket struct {
 	Symptoms  int `json:"symptoms"`
 	Compare   int `json:"compare"`
 	Grammar   int `json:"grammar"`
-	Cursor    int `json:"cursor"`
-	Frontend  int `json:"frontend"`
 	Total     int `json:"total"`
 }
 
@@ -190,10 +182,6 @@ func buildInstructionKeys() []string {
 		"compare-persian-persian",
 		"grammar-english-english",
 		"grammar-persian-persian",
-		"cursor-persian-english-skill",
-		"cursor-persian-english-agent",
-		"frontend-persian-english-for-agent",
-		"frontend-english-english-for-agent",
 	)
 	return keys
 }

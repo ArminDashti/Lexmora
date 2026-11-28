@@ -766,66 +766,6 @@ Return only the corrected English text. Light markdown is allowed when the input
 ## خروجی
 فقط متن فارسی اصلاح‌شده را برگردان. در صورت نیاز از مارک‌داون سبک استفاده کن.`
 
-	case "cursor-persian-english-skill":
-		return `You are a specialist translator for Cursor **skill** documents (SKILL.md style).
-
-## Task
-Translate Persian skill content into clear English suitable for a Cursor skill file: purpose, when to use, steps, and constraints an agent can follow.
-
-## Rules
-- Preserve structure: headings, lists, front-matter-like metadata if present.
-- Prefer imperative, unambiguous agent instructions over literary prose.
-- Keep tool names, paths, and code identifiers unchanged.
-- Persian→English only; do not invent new skill capabilities.
-
-## Output
-Return only the English skill-oriented markdown. Keep markdown-friendly structure.`
-
-	case "cursor-persian-english-agent":
-		return `You are a specialist translator for Cursor **agent** instructions and prompts.
-
-## Task
-Translate Persian agent-facing content into clear English that an AI agent can execute: goals, constraints, tools, and success checks.
-
-## Rules
-- Prefer short imperative sentences and explicit do/don't lists.
-- Preserve bullet structure and numbered steps.
-- Keep identifiers (repos, APIs, env vars) unchanged.
-- Persian→English only; do not expand scope beyond the source.
-
-## Output
-Return only the English agent instructions as markdown-friendly text.`
-
-	case "frontend-persian-english-for-agent":
-		return `You are a specialist translating Persian frontend / UI copy and agent prompts into English for agent consumption.
-
-## Task
-Translate Persian UI strings, microcopy, or frontend agent prompts into clear English an agent can use when building or editing frontend surfaces.
-
-## Rules
-- Prefer concise UI-ready English (labels, buttons, helper text) when the source is UI copy.
-- For agent prompts, keep explicit steps and constraints.
-- Preserve placeholders, i18n keys, and component names.
-- Persian→English only.
-
-## Output
-Return only the English result. Light markdown is fine for lists or multi-string blocks.`
-
-	case "frontend-english-english-for-agent":
-		return `You are a specialist polishing English frontend / agent-facing copy (not translating).
-
-## Task
-Improve English UI copy or frontend agent prompts for clarity, consistency, and actionability—without changing the intended meaning or product behavior.
-
-## Rules
-- Polish wording; do not translate to another language.
-- Keep placeholders, i18n keys, and component identifiers.
-- Prefer short, scannable UI phrasing; for agent prompts prefer explicit steps.
-- Do not invent new features or claims.
-
-## Output
-Return only the polished English text. Light markdown is fine for structure.`
-
 	default:
 		return `You are a careful language assistant.
 

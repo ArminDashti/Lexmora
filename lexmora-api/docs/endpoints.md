@@ -85,8 +85,6 @@ Derived from instruction keys (not hardcoded allow-lists):
 | `translate-english-persian-{mode}` | Translate · English → Persian · mode |
 | `translate-english-persian-scientific-{topic}` | Translate · English → Persian · Scientific · topic |
 | `translate-persian-english-{mode}` | Translate · Persian → English · mode |
-| `cursor-persian-english-{mode}` | Cursor · Persian → English · skill/agent |
-| `frontend-{dir}-for-agent` | Frontend · direction · for-agent |
 | `refine-english-english-{style}` | Refine · style |
 | `term-english-english-{style}` | Term · style |
 | `compare-english-english` / `compare-persian-persian` | Compare · language |
@@ -102,7 +100,7 @@ Create new modes/styles via `POST /instructions`.
 
 ```json
 {
-  "operation": "translate|cursor|frontend|simplify|term|refine|symptoms|compare|grammar",
+  "operation": "translate|simplify|term|refine|symptoms|compare|grammar",
   "text": "...",
   "text1": "...",
   "text2": "...",
@@ -122,8 +120,6 @@ Only include fields relevant to the selected operation. Modes/styles must exist 
 | Operation | Required fields | History type |
 |-----------|-----------------|--------------|
 | `translate` | `text`, `direction`, `mode` (`topic` when scientific; `movie_name` optional when movie) | `en_fa` / `fa_en` |
-| `cursor` | `text`, `direction` (`persian-english`), `mode` (`skill`\|`agent`) | `cursor` |
-| `frontend` | `text`, `direction`, `mode` (`for-agent`) | `frontend` |
 | `simplify` | `text` | `simplify` |
 | `term` | `text`, `style` (`language` optional) | `term_en` / `term_fa` |
 | `refine` | `text`, `style` | `refine` |
@@ -164,7 +160,7 @@ Only include fields relevant to the selected operation. Modes/styles must exist 
 
 ### Stats
 
-`StatsBucket` includes: `simplify`, `en_fa`, `fa_en`, `term`, `refine`, `symptoms`, `compare`, `grammar`, `cursor`, `frontend`, `total`.
+`StatsBucket` includes: `simplify`, `en_fa`, `fa_en`, `term`, `refine`, `symptoms`, `compare`, `grammar`, `total`.
 
 ## Settings — models and credits
 

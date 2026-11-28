@@ -114,26 +114,6 @@ async function resolveTransform(
       }
       return { historyType, instructionKey: key, userText: text, metadata }
     }
-    case 'cursor': {
-      const dir = normalizeDirection(req.direction)
-      const mode = normalizeSlug(req.mode)
-      if (dir !== 'persian-english') throw new Error(`invalid cursor direction: ${req.direction}`)
-      if (mode !== 'skill' && mode !== 'agent') throw new Error(`invalid cursor mode: ${req.mode}`)
-      const key = `cursor-persian-english-${mode}`
-      await requireInstruction(env, key)
-      return { historyType: 'cursor', instructionKey: key, userText: text, metadata }
-    }
-    case 'frontend': {
-      const dir = normalizeDirection(req.direction)
-      const mode = normalizeSlug(req.mode)
-      if (mode !== 'for-agent') throw new Error(`invalid frontend mode: ${req.mode}`)
-      if (dir !== 'persian-english' && dir !== 'english-english') {
-        throw new Error(`invalid frontend direction: ${req.direction}`)
-      }
-      const key = `frontend-${dir}-for-agent`
-      await requireInstruction(env, key)
-      return { historyType: 'frontend', instructionKey: key, userText: text, metadata }
-    }
     case 'simplify': {
       const key = 'simplify-english-english'
       await requireInstruction(env, key)
@@ -323,8 +303,6 @@ function ensureMode(
 export async function getTransformOptions(env: Env) {
   const { results } = await env.DB.prepare('SELECT key FROM instructions').all<{ key: string }>()
   const translateDirs = new Map<string, Map<string, Set<string>>>()
-  const cursorDirs = new Map<string, Map<string, Set<string>>>()
-  const frontendDirs = new Map<string, Map<string, Set<string>>>()
   const refineStyles = new Set<string>()
   const termStyles = new Set<string>()
   const compareLangs = new Set<string>()
@@ -337,12 +315,6 @@ export async function getTransformOptions(env: Env) {
     if (key.startsWith('translate-')) {
       const parsed = splitOpDirMode(key.slice('translate-'.length))
       if (parsed) ensureMode(translateDirs, parsed.dir, parsed.mode, parsed.topic)
-    } else if (key.startsWith('cursor-')) {
-      const parsed = splitOpDirMode(key.slice('cursor-'.length))
-      if (parsed) ensureMode(cursorDirs, parsed.dir, parsed.mode, parsed.topic)
-    } else if (key.startsWith('frontend-')) {
-      const parsed = splitOpDirMode(key.slice('frontend-'.length))
-      if (parsed) ensureMode(frontendDirs, parsed.dir, parsed.mode, parsed.topic)
     } else if (key.startsWith('refine-english-english-')) {
       refineStyles.add(key.slice('refine-english-english-'.length))
     } else if (key.startsWith('term-english-english-')) {
@@ -357,8 +329,6 @@ export async function getTransformOptions(env: Env) {
 
   const ops: OperationOption[] = []
   if (translateDirs.size) ops.push({ value: 'translate', label: 'Translate', directions: buildDirectionOptions(translateDirs) })
-  if (cursorDirs.size) ops.push({ value: 'cursor', label: 'Cursor', directions: buildDirectionOptions(cursorDirs) })
-  if (frontendDirs.size) ops.push({ value: 'frontend', label: 'Frontend', directions: buildDirectionOptions(frontendDirs) })
   if (hasSimplify) ops.push({ value: 'simplify', label: 'Simplify' })
   if (termStyles.size) {
     ops.push({
@@ -399,22 +369,6 @@ export async function buildInstructionKey(req: {
         throw new Error(`invalid direction: ${req.direction}`)
       }
       return translateInstructionKey(dir, mode, req.topic)
-    }
-    case 'cursor': {
-      const dir = normalizeDirection(req.direction)
-      const mode = normalizeSlug(req.mode)
-      if (dir !== 'persian-english') throw new Error(`invalid direction: ${req.direction}`)
-      if (mode !== 'skill' && mode !== 'agent') throw new Error(`invalid mode: ${req.mode}`)
-      return `cursor-persian-english-${mode}`
-    }
-    case 'frontend': {
-      const dir = normalizeDirection(req.direction)
-      const mode = normalizeSlug(req.mode)
-      if (mode !== 'for-agent') throw new Error(`invalid mode: ${req.mode}`)
-      if (dir !== 'persian-english' && dir !== 'english-english') {
-        throw new Error(`invalid direction: ${req.direction}`)
-      }
-      return `frontend-${dir}-for-agent`
     }
     case 'refine': {
       const style = normalizeSlug(req.style) || normalizeSlug(req.mode)

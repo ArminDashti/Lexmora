@@ -179,36 +179,6 @@ func (s *TransformService) resolveTransform(ctx context.Context, req TransformRe
 		}
 		return historyType, key, text, metadata, nil
 
-	case "cursor":
-		dir := normalizeDirection(req.Direction)
-		mode := normalizeSlug(req.Mode)
-		if dir != "persian-english" {
-			return "", "", "", nil, fmt.Errorf("invalid cursor direction: %s", req.Direction)
-		}
-		if mode != "skill" && mode != "agent" {
-			return "", "", "", nil, fmt.Errorf("invalid cursor mode: %s", req.Mode)
-		}
-		key := "cursor-persian-english-" + mode
-		if err := s.requireInstruction(ctx, key); err != nil {
-			return "", "", "", nil, err
-		}
-		return domain.HistoryTypeCursor, key, text, metadata, nil
-
-	case "frontend":
-		dir := normalizeDirection(req.Direction)
-		mode := normalizeSlug(req.Mode)
-		if mode != "for-agent" {
-			return "", "", "", nil, fmt.Errorf("invalid frontend mode: %s", req.Mode)
-		}
-		if dir != "persian-english" && dir != "english-english" {
-			return "", "", "", nil, fmt.Errorf("invalid frontend direction: %s", req.Direction)
-		}
-		key := "frontend-" + dir + "-for-agent"
-		if err := s.requireInstruction(ctx, key); err != nil {
-			return "", "", "", nil, err
-		}
-		return domain.HistoryTypeFrontend, key, text, metadata, nil
-
 	case "simplify":
 		key := "simplify-english-english"
 		if err := s.requireInstruction(ctx, key); err != nil {
@@ -438,8 +408,6 @@ func (s *TransformService) GetOptions(ctx context.Context) (*TransformOptions, e
 
 	// dir -> mode -> topics (empty set means plain mode)
 	translateDirs := map[string]map[string]map[string]struct{}{}
-	cursorDirs := map[string]map[string]map[string]struct{}{}
-	frontendDirs := map[string]map[string]map[string]struct{}{}
 	refineStyles := map[string]struct{}{}
 	termStyles := map[string]struct{}{}
 	compareLangs := map[string]struct{}{}
@@ -466,16 +434,6 @@ func (s *TransformService) GetOptions(ctx context.Context) (*TransformOptions, e
 			dir, mode, topic, ok := splitOpDirMode(strings.TrimPrefix(key, "translate-"))
 			if ok {
 				ensureMode(translateDirs, dir, mode, topic)
-			}
-		case strings.HasPrefix(key, "cursor-"):
-			dir, mode, topic, ok := splitOpDirMode(strings.TrimPrefix(key, "cursor-"))
-			if ok {
-				ensureMode(cursorDirs, dir, mode, topic)
-			}
-		case strings.HasPrefix(key, "frontend-"):
-			dir, mode, topic, ok := splitOpDirMode(strings.TrimPrefix(key, "frontend-"))
-			if ok {
-				ensureMode(frontendDirs, dir, mode, topic)
 			}
 		case strings.HasPrefix(key, "refine-english-english-"):
 			style := strings.TrimPrefix(key, "refine-english-english-")
@@ -509,20 +467,6 @@ func (s *TransformService) GetOptions(ctx context.Context) (*TransformOptions, e
 			Value:      "translate",
 			Label:      "Translate",
 			Directions: buildDirectionOptions(translateDirs),
-		})
-	}
-	if len(cursorDirs) > 0 {
-		ops = append(ops, OperationOption{
-			Value:      "cursor",
-			Label:      "Cursor",
-			Directions: buildDirectionOptions(cursorDirs),
-		})
-	}
-	if len(frontendDirs) > 0 {
-		ops = append(ops, OperationOption{
-			Value:      "frontend",
-			Label:      "Frontend",
-			Directions: buildDirectionOptions(frontendDirs),
 		})
 	}
 	if hasSimplify {
@@ -714,26 +658,6 @@ func buildInstructionKey(req CreateInstructionRequest) (string, error) {
 			return "", fmt.Errorf("invalid direction: %s", req.Direction)
 		}
 		return translateInstructionKey(dir, mode, req.Topic)
-	case "cursor":
-		dir := normalizeDirection(req.Direction)
-		mode := normalizeSlug(req.Mode)
-		if dir != "persian-english" {
-			return "", fmt.Errorf("invalid direction: %s", req.Direction)
-		}
-		if mode != "skill" && mode != "agent" {
-			return "", fmt.Errorf("invalid mode: %s", req.Mode)
-		}
-		return "cursor-persian-english-" + mode, nil
-	case "frontend":
-		dir := normalizeDirection(req.Direction)
-		mode := normalizeSlug(req.Mode)
-		if mode != "for-agent" {
-			return "", fmt.Errorf("invalid mode: %s", req.Mode)
-		}
-		if dir != "persian-english" && dir != "english-english" {
-			return "", fmt.Errorf("invalid direction: %s", req.Direction)
-		}
-		return "frontend-" + dir + "-for-agent", nil
 	case "refine":
 		style := normalizeSlug(req.Style)
 		if style == "" {
