@@ -14,7 +14,5 @@
         />
       </svg>
     </a>
-    <p class="site-footer-copy">© 2026 Dashti Technologies (Armin Dashti)</p>
-    <span class="site-footer-spacer" aria-hidden="true" />
   </footer>
 </template>
