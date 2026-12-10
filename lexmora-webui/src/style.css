@@ -33,6 +33,44 @@
     @apply py-1.5 text-sm;
   }
 
+  /* iOS-style switch: use on standalone checkboxes (table checkboxes stay plain). */
+  .toggle-switch {
+    @apply relative inline-block h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border border-surface-border bg-surface-border align-middle transition-colors duration-200;
+  }
+
+  .toggle-switch::after {
+    content: '';
+    @apply absolute start-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200;
+  }
+
+  .toggle-switch:checked {
+    @apply border-accent bg-accent;
+  }
+
+  .toggle-switch:checked::after {
+    transform: translateX(1.25rem);
+  }
+
+  /* In RTL the knob starts at the inline-start (right) and slides the other way. */
+  [dir='rtl'] .toggle-switch:checked::after {
+    transform: translateX(-1.25rem);
+  }
+
+  .toggle-switch:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .toggle-switch:focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-surface-raised;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle-switch,
+    .toggle-switch::after {
+      transition: none;
+    }
+  }
+
   .card {
     @apply rounded-xl border border-surface-border bg-surface-raised p-6 shadow-lg;
   }

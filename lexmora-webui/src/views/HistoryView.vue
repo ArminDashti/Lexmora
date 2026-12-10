@@ -225,7 +225,8 @@ onUnmounted(() => {
             >
               <input
                 type="checkbox"
-                class="accent-accent"
+                role="switch"
+                class="toggle-switch"
                 :checked="typeFilters.includes(t.value)"
                 @change="toggleType(t.value)"
               />

@@ -361,7 +361,8 @@ onUnmounted(() => {
           <input
             v-model="transformNotify"
             type="checkbox"
-            class="mt-1"
+            role="switch"
+            class="toggle-switch"
             @change="onTransformNotifyChange"
           />
           <span>
