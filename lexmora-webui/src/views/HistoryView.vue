@@ -272,7 +272,7 @@ onUnmounted(() => {
 
     <div class="card overflow-hidden p-0">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
+        <table class="w-full text-center text-sm [&_td]:align-middle [&_th]:align-middle">
           <thead class="border-b border-surface-border bg-surface text-gray-400">
             <tr>
               <th class="w-10 px-4 py-3">
