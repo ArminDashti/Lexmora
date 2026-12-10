@@ -139,8 +139,8 @@ func (r *UserRepository) Create(ctx context.Context, in CreateUserInput) (*domai
 		in.AuthProvider = domain.AuthProviderPassword
 	}
 	row := r.conn.QueryRowContext(ctx, `
-		INSERT INTO users (id, username, email, first_name, last_name, role, is_active, auth_provider, oauth_subject, email_verified, password_hash)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO users (id, username, email, first_name, last_name, role, is_active, auth_provider, oauth_subject, email_verified, password_hash, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%d %H:%M:%f', 'now'), strftime('%Y-%m-%d %H:%M:%f', 'now'))
 		RETURNING `+userColumns, uuid.New(), in.Username, strings.ToLower(in.Email), in.FirstName, in.LastName, in.Role, boolToInt(in.IsActive), in.AuthProvider, in.OAuthSubject, boolToInt(in.EmailVerified), in.PasswordHash)
 	u, err := scanUser(row)
 	if err != nil {
