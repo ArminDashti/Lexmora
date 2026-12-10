@@ -47,9 +47,9 @@ async function submit() {
       <img
         src="/logo.png"
         alt="Lexmora"
-        class="mb-5 mx-auto h-40 w-auto max-w-full object-contain"
-        width="240"
-        height="160"
+        class="mb-5 mx-auto h-20 w-auto max-w-full object-contain"
+        width="390"
+        height="80"
       />
       <p class="mb-6 text-center text-sm text-gray-400">{{ t('login.title') }}</p>
 

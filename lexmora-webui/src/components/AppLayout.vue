@@ -72,7 +72,7 @@ function linkClass(to: string) {
           src="/logo-mark.png"
           alt=""
           class="h-11 w-auto object-contain"
-          width="80"
+          width="44"
           height="44"
         />
         <span v-if="!collapsed" class="text-lg font-semibold tracking-tight text-white">
