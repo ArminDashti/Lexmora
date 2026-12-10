@@ -288,6 +288,9 @@ onUnmounted(() => {
               <th class="cursor-pointer px-4 py-3 hover:text-white" @click="toggleSort('type')">
                 Type {{ sortIcon('type') }}
               </th>
+              <th class="cursor-pointer px-4 py-3 hover:text-white" @click="toggleSort('mode')">
+                Mode {{ sortIcon('mode') }}
+              </th>
               <th class="px-4 py-3">Input</th>
               <th v-if="showResultColumn" class="px-4 py-3">Result</th>
               <th class="cursor-pointer px-4 py-3 hover:text-white" @click="toggleSort('model')">
@@ -301,12 +304,12 @@ onUnmounted(() => {
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="showResultColumn ? 7 : 6" class="px-4 py-8 text-center text-gray-500">
+              <td :colspan="showResultColumn ? 8 : 7" class="px-4 py-8 text-center text-gray-500">
                 Loading...
               </td>
             </tr>
             <tr v-else-if="items.length === 0">
-              <td :colspan="showResultColumn ? 7 : 6" class="px-4 py-8 text-center text-gray-500">
+              <td :colspan="showResultColumn ? 8 : 7" class="px-4 py-8 text-center text-gray-500">
                 No history yet
               </td>
             </tr>
@@ -326,6 +329,9 @@ onUnmounted(() => {
               </td>
               <td class="px-4 py-3">
                 <span class="table-cell-truncate block">{{ item.type_display }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="table-cell-truncate block" :title="item.mode">{{ item.mode || '—' }}</span>
               </td>
               <td class="px-4 py-3">
                 <span class="table-cell-truncate block" :title="item.input_text">{{

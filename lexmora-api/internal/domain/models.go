@@ -78,6 +78,7 @@ type HistoryRecord struct {
 	ID             uuid.UUID       `json:"id"`
 	Type           HistoryType     `json:"type"`
 	TypeDisplay    string          `json:"type_display"`
+	Mode           string          `json:"mode"`
 	InputText      string          `json:"input_text"`
 	ResultText     string          `json:"result_text"`
 	Model          string          `json:"model"`

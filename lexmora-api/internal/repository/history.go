@@ -89,6 +89,8 @@ func (r *HistoryRepository) List(ctx context.Context, filter HistoryListFilter) 
 	switch strings.ToLower(filter.SortBy) {
 	case "type":
 		col = "type"
+	case "mode":
+		col = "instruction_key"
 	case "model":
 		col = "model"
 	case "datetime", "created_at":
@@ -330,7 +332,54 @@ func (r *HistoryRepository) scanOne(ctx context.Context, query string, args ...a
 
 func enrichHistory(h *domain.HistoryRecord) {
 	h.TypeDisplay = h.Type.DisplayName()
+	h.Mode = historyMode(h.InstructionKey)
 	h.FormattedDate = domain.FormatDateTime(h.CreatedAt)
+}
+
+// historyMode derives the display mode from the instruction key, e.g.
+// translate-english-persian-scientific-aerospace -> "Scientific · Aerospace",
+// refine-english-english-formal -> "Formal". Empty when the key has no mode segment.
+func historyMode(key string) string {
+	parts := strings.Split(strings.TrimSpace(key), "-")
+	segment := ""
+	topic := ""
+	switch parts[0] {
+	case "translate":
+		if len(parts) >= 4 {
+			segment = parts[3]
+			if segment == "scientific" && len(parts) > 4 {
+				topic = strings.Join(parts[4:], "-")
+			}
+		}
+	case "en", "fa": // legacy en-to-fa-<mode>
+		if len(parts) >= 4 && parts[1] == "to" {
+			segment = parts[3]
+		}
+	case "refine", "term":
+		if len(parts) >= 4 {
+			segment = parts[3]
+		} else if len(parts) == 3 { // legacy refine-to-<style>
+			segment = parts[2]
+		}
+	}
+	if segment == "" {
+		return ""
+	}
+	mode := titleSlug(segment)
+	if topic != "" {
+		mode += " · " + titleSlug(topic)
+	}
+	return mode
+}
+
+func titleSlug(slug string) string {
+	words := strings.Split(slug, "-")
+	for i, w := range words {
+		if w != "" {
+			words[i] = strings.ToUpper(w[:1]) + w[1:]
+		}
+	}
+	return strings.Join(words, " ")
 }
 
 func MetadataJSON(data map[string]string) json.RawMessage {

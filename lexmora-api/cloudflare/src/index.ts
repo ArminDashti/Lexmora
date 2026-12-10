@@ -154,6 +154,7 @@ auth.get('/history', async (c) => {
     const sortOrder = (c.req.query('sort_order') || 'desc').toLowerCase() === 'asc' ? 'ASC' : 'DESC'
     let col = 'created_at'
     if (sortBy === 'type') col = 'type'
+    else if (sortBy === 'mode') col = 'instruction_key'
     else if (sortBy === 'model') col = 'model'
 
     let limit = Number(c.req.query('limit') || 50)

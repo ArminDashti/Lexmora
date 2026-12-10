@@ -33,6 +33,10 @@ const localDate = computed(() =>
           <dd class="text-white">{{ item.type_display }}</dd>
         </div>
         <div>
+          <dt class="text-gray-500">Mode</dt>
+          <dd class="text-white">{{ item.mode || '—' }}</dd>
+        </div>
+        <div>
           <dt class="text-gray-500">Model</dt>
           <dd class="text-white">{{ item.model }}</dd>
         </div>

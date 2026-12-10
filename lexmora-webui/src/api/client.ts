@@ -219,6 +219,7 @@ export interface HistoryRecord {
   id: string
   type: string
   type_display: string
+  mode?: string
   input_text: string
   result_text: string
   model: string
