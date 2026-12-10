@@ -3,6 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api } from '../api/client'
 import Icon from '../components/Icon.vue'
+import { useI18n } from '../i18n'
+
+const { t } = useI18n()
 import {
   buildInstructionKey,
   instructionKeyFilename,
@@ -45,7 +48,7 @@ async function load() {
     const item = await api.getInstruction(instructionKey.value)
     content.value = item.content
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load instruction'
+    error.value = e instanceof Error ? e.message : t('instructions.loadFailed')
     content.value = ''
   } finally {
     loading.value = false
@@ -61,7 +64,7 @@ async function save() {
     await api.updateInstruction(instructionKey.value, content.value)
     saved.value = true
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Save failed'
+    error.value = e instanceof Error ? e.message : t('common.saveFailed')
   } finally {
     saving.value = false
   }
@@ -74,18 +77,22 @@ watch(instructionKey, load, { immediate: true })
   <div class="space-y-6">
     <div v-if="!hasContext" class="card space-y-3">
       <p class="text-gray-300">
-        Open an instruction from Transform using the Instruction button for the current operation.
+        {{ t('instructions.intro') }}
       </p>
-      <RouterLink to="/transform" class="btn-ghost inline-block text-sm">Back to Transform</RouterLink>
+      <RouterLink to="/transform" class="btn-ghost inline-block text-sm">{{
+        t('instructions.back')
+      }}</RouterLink>
     </div>
 
     <div v-else class="card space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-medium text-white">{{ instructionKeyFilename(instructionKey!) }}</h2>
-        <RouterLink to="/transform" class="btn-ghost text-sm">Back to Transform</RouterLink>
+        <RouterLink to="/transform" class="btn-ghost text-sm">{{
+          t('instructions.back')
+        }}</RouterLink>
       </div>
 
-      <div v-if="loading" class="text-sm text-gray-500">Loading...</div>
+      <div v-if="loading" class="text-sm text-gray-500">{{ t('common.loading') }}</div>
 
       <template v-else>
         <textarea
@@ -98,9 +105,9 @@ watch(instructionKey, load, { immediate: true })
         <div class="flex items-center gap-4">
           <button class="btn-primary" :disabled="saving" @click="save">
             <Icon name="save" />
-            {{ saving ? 'Saving...' : 'Save' }}
+            {{ saving ? t('common.saving') : t('instructions.save') }}
           </button>
-          <span v-if="saved" class="text-sm text-green-400">Saved</span>
+          <span v-if="saved" class="text-sm text-green-400">{{ t('common.saved') }}</span>
           <span v-if="error" class="text-sm text-red-400">{{ error }}</span>
         </div>
       </template>

@@ -5,11 +5,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/ArminDashti/lexmora-api/internal/domain"
 	"github.com/ArminDashti/lexmora-api/internal/repository"
 	"github.com/ArminDashti/lexmora-api/internal/service"
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 type Handler struct {
@@ -20,6 +20,10 @@ type Handler struct {
 	settingsService    *service.SettingsService
 	instructionService *service.InstructionService
 	quizService        *service.QuizService
+	userService        *service.UserService
+	oauthService       *service.OAuthService
+	frontendURL        string
+	publicBaseURL      string
 	openRouter         *service.OpenRouterClient
 	openCodeGo         *service.OpenCodeGoClient
 }
@@ -32,6 +36,9 @@ func New(
 	settingsService *service.SettingsService,
 	instructionService *service.InstructionService,
 	quizService *service.QuizService,
+	userService *service.UserService,
+	oauthService *service.OAuthService,
+	frontendURL, publicBaseURL string,
 	openRouter *service.OpenRouterClient,
 	openCodeGo *service.OpenCodeGoClient,
 ) *Handler {
@@ -43,6 +50,10 @@ func New(
 		settingsService:    settingsService,
 		instructionService: instructionService,
 		quizService:        quizService,
+		userService:        userService,
+		oauthService:       oauthService,
+		frontendURL:        frontendURL,
+		publicBaseURL:      publicBaseURL,
 		openRouter:         openRouter,
 		openCodeGo:         openCodeGo,
 	}
@@ -58,6 +69,20 @@ func (h *Handler) handleError(c *gin.Context, err error) {
 		c.JSON(http.StatusNotFound, domain.APIError{Error: err.Error(), Code: "NOT_FOUND"})
 	case errors.Is(err, service.ErrInvalidCredentials):
 		c.JSON(http.StatusUnauthorized, domain.APIError{Error: err.Error(), Code: "INVALID_CREDENTIALS"})
+	case errors.Is(err, service.ErrAccountDisabled):
+		c.JSON(http.StatusForbidden, domain.APIError{Error: err.Error(), Code: "ACCOUNT_DISABLED"})
+	case errors.Is(err, service.ErrEmailTaken), errors.Is(err, service.ErrUsernameTaken):
+		c.JSON(http.StatusConflict, domain.APIError{Error: err.Error(), Code: "CONFLICT"})
+	case errors.Is(err, service.ErrLastAdmin), errors.Is(err, service.ErrSelfDemote):
+		c.JSON(http.StatusConflict, domain.APIError{Error: err.Error(), Code: "CONFLICT"})
+	case errors.Is(err, service.ErrValidation):
+		c.JSON(http.StatusBadRequest, domain.APIError{Error: err.Error(), Code: "VALIDATION_ERROR"})
+	case errors.Is(err, service.ErrOAuthNotConfigured):
+		c.JSON(http.StatusServiceUnavailable, domain.APIError{Error: err.Error(), Code: "OAUTH_NOT_CONFIGURED"})
+	case errors.Is(err, service.ErrOAuthProviderUnsupported):
+		c.JSON(http.StatusNotFound, domain.APIError{Error: err.Error(), Code: "NOT_FOUND"})
+	case errors.Is(err, service.ErrOAuthEmailNotVerified):
+		c.JSON(http.StatusUnauthorized, domain.APIError{Error: err.Error(), Code: "OAUTH_EMAIL_NOT_VERIFIED"})
 	default:
 		if err != nil && strings.Contains(err.Error(), "not configured") {
 			c.JSON(http.StatusBadRequest, domain.APIError{Error: err.Error(), Code: "VALIDATION_ERROR"})

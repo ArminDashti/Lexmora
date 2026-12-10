@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { isAuthenticated } from '../api/client'
+import { isAdmin, isAuthenticated } from '../api/client'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -8,6 +8,18 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('../views/LoginView.vue'),
+      meta: { public: true },
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: () => import('../views/RegisterView.vue'),
+      meta: { public: true },
+    },
+    {
+      path: '/auth/callback',
+      name: 'auth-callback',
+      component: () => import('../views/AuthCallbackView.vue'),
       meta: { public: true },
     },
     {
@@ -34,6 +46,7 @@ const router = createRouter({
           path: 'instructions',
           name: 'instructions',
           component: () => import('../views/InstructionsView.vue'),
+          meta: { requiresAdmin: true },
         },
         {
           path: 'stats',
@@ -45,6 +58,12 @@ const router = createRouter({
           name: 'settings',
           component: () => import('../views/SettingsView.vue'),
         },
+        {
+          path: 'users',
+          name: 'users',
+          component: () => import('../views/UsersView.vue'),
+          meta: { requiresAdmin: true },
+        },
       ],
     },
   ],
@@ -54,7 +73,10 @@ router.beforeEach((to) => {
   if (!to.meta.public && !isAuthenticated()) {
     return { name: 'login' }
   }
-  if (to.name === 'login' && isAuthenticated()) {
+  if (to.meta.requiresAdmin && !isAdmin()) {
+    return { name: 'transform' }
+  }
+  if ((to.name === 'login' || to.name === 'register') && isAuthenticated()) {
     return { name: 'transform' }
   }
 })

@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 const STORAGE_KEY = 'lexmora_transform_finished_notify'
 
 export function isTransformFinishedNotifyEnabled(): boolean {
@@ -31,10 +33,10 @@ export function notifyTransformFinished(operationLabel: string): void {
   if (!isTransformFinishedNotifyEnabled()) return
   if (!transformNotificationSupported() || Notification.permission !== 'granted') return
 
-  const label = operationLabel.trim() || 'Transform'
+  const label = operationLabel.trim() || t('transform.submit')
   try {
     new Notification('Lexmora', {
-      body: `${label} finished.`,
+      body: t('notify.finished', { label }),
       tag: 'lexmora-transform-finished',
       icon: notificationIconUrl(),
     })

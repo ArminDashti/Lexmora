@@ -2,6 +2,9 @@
 import { computed, ref } from 'vue'
 import { api, type QuizQuestion } from '../api/client'
 import Icon from '../components/Icon.vue'
+import { useI18n } from '../i18n'
+
+const { t } = useI18n()
 
 type Phase = 'setup' | 'play' | 'done'
 
@@ -22,7 +25,7 @@ async function startQuiz() {
   error.value = ''
   const n = Math.floor(Number(count.value))
   if (!Number.isFinite(n) || n < 1 || n > 50) {
-    error.value = 'Number of questions must be between 1 and 50'
+    error.value = t('quiz.countRange', { min: 1, max: 50 })
     return
   }
   loading.value = true
@@ -33,7 +36,7 @@ async function startQuiz() {
     revealed.value = false
     phase.value = 'play'
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to start quiz'
+    error.value = e instanceof Error ? e.message : t('quiz.startFailed')
   } finally {
     loading.value = false
   }
@@ -69,7 +72,7 @@ async function deleteCurrent() {
     }
     revealed.value = false
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to delete'
+    error.value = e instanceof Error ? e.message : t('quiz.deleteFailed')
   } finally {
     deleting.value = false
   }
@@ -85,16 +88,16 @@ function restart() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-6">
+  <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold text-white">Quiz</h1>
+      <h1 class="text-2xl font-semibold text-white">{{ t('quiz.title') }}</h1>
     </div>
 
     <div v-if="error" class="text-sm text-red-400">{{ error }}</div>
 
     <div v-if="phase === 'setup'" class="card space-y-5">
       <div class="w-full max-w-[12rem]">
-        <label class="mb-1 block text-sm text-gray-400">Number of questions</label>
+        <label class="mb-1 block text-sm text-gray-400">{{ t('quiz.countLabel') }}</label>
         <input
           v-model.number="count"
           type="number"
@@ -106,25 +109,25 @@ function restart() {
 
       <button type="button" class="btn-primary" :disabled="loading" @click="startQuiz">
         <Icon name="start" />
-        {{ loading ? 'Starting...' : 'Start quiz' }}
+        {{ loading ? t('quiz.starting') : t('quiz.start') }}
       </button>
     </div>
 
     <div v-else-if="phase === 'play' && current" class="card space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-400">
-        <span>Question {{ index + 1 }} of {{ questions.length }}</span>
+        <span>{{ t('quiz.questionOf', { current: index + 1, total: questions.length }) }}</span>
         <span>{{ current.type_display }}</span>
       </div>
 
       <div>
-        <p class="mb-1 text-xs uppercase tracking-wide text-gray-500">English</p>
+        <p class="mb-1 text-xs uppercase tracking-wide text-gray-500">{{ t('quiz.english') }}</p>
         <div class="rounded-lg border border-surface-border bg-surface p-4 text-gray-100 whitespace-pre-wrap">
           {{ current.prompt }}
         </div>
       </div>
 
       <div>
-        <p class="mb-1 text-xs uppercase tracking-wide text-gray-500">Persian</p>
+        <p class="mb-1 text-xs uppercase tracking-wide text-gray-500">{{ t('quiz.persian') }}</p>
         <div
           class="rounded-lg border p-4 whitespace-pre-wrap min-h-[3.5rem]"
           :class="
@@ -146,20 +149,20 @@ function restart() {
           @click="deleteCurrent"
         >
           <Icon name="delete" />
-          {{ deleting ? 'Deleting...' : 'Delete' }}
+          {{ deleting ? t('common.deleting') : t('common.delete') }}
         </button>
         <button type="button" class="btn-primary" @click="onPrimary">
           <Icon :name="!revealed ? 'answer' : isLast ? 'finish' : 'next'" />
-          {{ !revealed ? 'Answer' : isLast ? 'Finish' : 'Next' }}
+          {{ !revealed ? t('quiz.answer') : isLast ? t('quiz.finish') : t('quiz.next') }}
         </button>
       </div>
     </div>
 
     <div v-else-if="phase === 'done'" class="card space-y-5 text-center">
-      <h2 class="text-xl font-semibold text-white">Quiz complete</h2>
+      <h2 class="text-xl font-semibold text-white">{{ t('quiz.complete') }}</h2>
       <button type="button" class="btn-primary" @click="restart">
         <Icon name="restart" />
-        Restart
+        {{ t('quiz.restart') }}
       </button>
     </div>
   </div>

@@ -11,8 +11,17 @@ services:
       DATABASE_PATH: /data/lexmora.db
       JWT_SECRET: change-me-lexmora-jwt
       CORS_ORIGINS: http://localhost:5180,http://127.0.0.1:5180,http://localhost:5173,http://127.0.0.1:5173
-      DEFAULT_USERNAME: armin
-      DEFAULT_PASSWORD: dopadopa123
+      ADMIN_EMAIL: admin@lexmora.local
+      ADMIN_FIRST_NAME: admin
+      ADMIN_LAST_NAME: admin
+      ADMIN_PASSWORD: admin@lexmora.local
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT: ${MICROSOFT_TENANT:-common}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8178}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5180/lexmora}
       GIN_MODE: debug
       GOTOOLCHAIN: auto
     command:

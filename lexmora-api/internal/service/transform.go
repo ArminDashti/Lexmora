@@ -747,12 +747,12 @@ func (s *HistoryService) List(ctx context.Context, filter repository.HistoryList
 	}, nil
 }
 
-func (s *HistoryService) Get(ctx context.Context, id string) (*domain.HistoryRecord, error) {
+func (s *HistoryService) Get(ctx context.Context, id string, userID *uuid.UUID) (*domain.HistoryRecord, error) {
 	uid, err := uuid.Parse(id)
 	if err != nil {
 		return nil, fmt.Errorf("invalid id")
 	}
-	return s.repo.GetByID(ctx, uid)
+	return s.repo.GetByID(ctx, uid, userID)
 }
 
 func (s *HistoryService) Delete(ctx context.Context, id string) error {

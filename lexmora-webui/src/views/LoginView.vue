@@ -1,24 +1,40 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { api, setAuth } from '../api/client'
+import { onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { api, setAuth, type AuthProviders } from '../api/client'
 import Icon from '../components/Icon.vue'
+import OAuthButtons from '../components/OAuthButtons.vue'
+import { useI18n } from '../i18n'
 
+const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const username = ref('armin')
 const password = ref('')
 const error = ref('')
 const loading = ref(false)
+const providers = ref<AuthProviders | null>(null)
+
+onMounted(async () => {
+  if (route.query.error === 'oauth_failed') {
+    error.value = t('login.oauthFailed')
+  }
+  try {
+    providers.value = await api.getAuthProviders()
+  } catch {
+    providers.value = null
+  }
+})
 
 async function submit() {
   error.value = ''
   loading.value = true
   try {
     const res = await api.login(username.value, password.value)
-    setAuth(res.token, res.username)
+    setAuth(res.token, res.username, res)
     router.push('/transform')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Login failed'
+    error.value = e instanceof Error ? e.message : t('login.failed')
   } finally {
     loading.value = false
   }
@@ -35,15 +51,15 @@ async function submit() {
         width="240"
         height="160"
       />
-      <p class="mb-6 text-center text-sm text-gray-400">Sign in to continue</p>
+      <p class="mb-6 text-center text-sm text-gray-400">{{ t('login.title') }}</p>
 
       <form class="space-y-4" @submit.prevent="submit">
         <div>
-          <label class="mb-1 block text-sm text-gray-400">Username</label>
+          <label class="mb-1 block text-sm text-gray-400">{{ t('login.username') }}</label>
           <input v-model="username" class="input-field" autocomplete="username" />
         </div>
         <div>
-          <label class="mb-1 block text-sm text-gray-400">Password</label>
+          <label class="mb-1 block text-sm text-gray-400">{{ t('login.password') }}</label>
           <input
             v-model="password"
             type="password"
@@ -51,12 +67,23 @@ async function submit() {
             autocomplete="current-password"
           />
         </div>
-        <p v-if="error" class="text-sm text-red-400">{{ error }}</p>
+        <p v-if="error" class="text-sm text-red-400" role="alert">{{ error }}</p>
         <button type="submit" class="btn-primary w-full" :disabled="loading">
           <Icon name="login" />
-          {{ loading ? 'Signing in...' : 'Sign in' }}
+          {{ loading ? t('login.submitting') : t('login.submit') }}
         </button>
       </form>
+
+      <div class="mt-6">
+        <OAuthButtons :providers="providers" />
+      </div>
+
+      <p class="mt-6 text-center text-sm text-gray-400">
+        {{ t('login.noAccount') }}
+        <RouterLink to="/register" class="text-accent hover:underline">
+          {{ t('login.createAccount') }}
+        </RouterLink>
+      </p>
     </div>
   </div>
 </template>

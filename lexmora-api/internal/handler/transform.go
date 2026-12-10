@@ -12,6 +12,19 @@ import (
 	"github.com/ArminDashti/lexmora-api/internal/service"
 )
 
+// Non-admin users must not see model or instruction details.
+func isAdminCaller(c *gin.Context) bool {
+	return c.GetString("role") == domain.RoleAdmin
+}
+
+func redactHistoryRecord(c *gin.Context, record *domain.HistoryRecord) {
+	if isAdminCaller(c) {
+		return
+	}
+	record.Model = ""
+	record.InstructionKey = ""
+}
+
 func (h *Handler) Transform(c *gin.Context) {
 	var req service.TransformRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -23,6 +36,10 @@ func (h *Handler) Transform(c *gin.Context) {
 	if err != nil {
 		h.handleError(c, err)
 		return
+	}
+	if !isAdminCaller(c) {
+		result.Model = ""
+		result.InstructionKey = ""
 	}
 	c.JSON(http.StatusOK, result)
 }
@@ -104,12 +121,16 @@ func (h *Handler) ListHistory(c *gin.Context) {
 		Types:     parseTypeFilters(c),
 		From:      from,
 		To:        to,
+		UserID:    optionalUserID(c),
 	}
 
 	page, err := h.historyService.List(c.Request.Context(), filter)
 	if err != nil {
 		h.handleError(c, err)
 		return
+	}
+	for i := range page.Items {
+		redactHistoryRecord(c, &page.Items[i])
 	}
 	c.JSON(http.StatusOK, page)
 }
@@ -120,11 +141,12 @@ func (h *Handler) GetHistory(c *gin.Context) {
 		return
 	}
 
-	item, err := h.historyService.Get(c.Request.Context(), id.String())
+	item, err := h.historyService.Get(c.Request.Context(), id.String(), optionalUserID(c))
 	if err != nil {
 		h.handleError(c, err)
 		return
 	}
+	redactHistoryRecord(c, item)
 	c.JSON(http.StatusOK, item)
 }
 

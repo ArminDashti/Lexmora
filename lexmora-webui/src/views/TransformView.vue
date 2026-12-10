@@ -3,16 +3,19 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
   api,
+  isAdmin,
   type ModeOption,
   type OperationOption,
   type TransformOptions,
   type TransformResult,
 } from '../api/client'
 import Icon from '../components/Icon.vue'
+import HistoryFeedback from '../components/HistoryFeedback.vue'
 import MarkdownPreview from '../components/MarkdownPreview.vue'
 import { formatLocalDateTime } from '../utils/datetime'
 import { buildInstructionQuery } from '../utils/instructionKey'
 import { startsWithPersian, textDir } from '../utils/textDirection'
+import { t } from '../i18n'
 import {
   notifyTransformFinished,
   prepareTransformFinishedNotification,
@@ -39,6 +42,11 @@ const copyFeedback = ref('')
 
 const canPaste = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
 const canCopy = typeof navigator !== 'undefined' && !!navigator.clipboard?.writeText
+
+// Known option values get a localized label; unknown ones keep the API label.
+function optionLabel(kind: string, value: string, fallback: string): string {
+  return t(`${kind}.${value}`, {}, fallback)
+}
 
 function sortByLabel<T extends { label: string }>(items: T[]): T[] {
   return [...items].sort((a, b) =>
@@ -226,7 +234,7 @@ async function loadOptions() {
     options.value = await api.getTransformOptions()
     pickDefaults(options.value.operations)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load options'
+    error.value = e instanceof Error ? e.message : t('transform.loadOptionsFailed')
   } finally {
     optionsLoading.value = false
   }
@@ -235,7 +243,7 @@ async function loadOptions() {
 async function pasteInto(target: 'text' | 'text1' | 'text2') {
   pasteError.value = ''
   if (!canPaste) {
-    pasteError.value = 'Clipboard access is not available in this browser.'
+    pasteError.value = t('transform.clipboardNoAccess')
     return
   }
   try {
@@ -244,7 +252,7 @@ async function pasteInto(target: 'text' | 'text1' | 'text2') {
     else if (target === 'text1') text1.value = clip
     else text2.value = clip
   } catch {
-    pasteError.value = 'Could not read from clipboard. Check browser permissions.'
+    pasteError.value = t('transform.clipboardReadFailed')
   }
 }
 
@@ -252,17 +260,17 @@ async function copyResult() {
   copyFeedback.value = ''
   if (!result.value?.result_text) return
   if (!canCopy) {
-    copyFeedback.value = 'Clipboard unavailable'
+    copyFeedback.value = t('transform.clipboardUnavailable')
     return
   }
   try {
     await navigator.clipboard.writeText(result.value.result_text)
-    copyFeedback.value = 'Copied'
+    copyFeedback.value = t('transform.copied')
     setTimeout(() => {
-      if (copyFeedback.value === 'Copied') copyFeedback.value = ''
+      if (copyFeedback.value === t('transform.copied')) copyFeedback.value = ''
     }, 1500)
   } catch {
-    copyFeedback.value = 'Copy failed'
+    copyFeedback.value = t('transform.copyFailed')
   }
 }
 
@@ -302,9 +310,11 @@ async function submit() {
 
   try {
     result.value = await api.transform(payload)
-    notifyTransformFinished(currentOp.value?.label ?? operation.value)
+    notifyTransformFinished(
+      optionLabel('operation', operation.value, currentOp.value?.label ?? operation.value)
+    )
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Transform failed'
+    error.value = e instanceof Error ? e.message : t('transform.failed')
   } finally {
     loading.value = false
   }
@@ -323,37 +333,37 @@ onMounted(loadOptions)
 <template>
   <div class="space-y-6">
     <form class="card space-y-4" @submit.prevent="submit">
-      <div v-if="optionsLoading" class="text-sm text-gray-500">Loading options...</div>
+      <div v-if="optionsLoading" class="text-sm text-gray-500">{{ t('transform.loadingOptions') }}</div>
 
       <div v-else class="flex flex-wrap items-end gap-3">
         <div class="w-full max-w-[11rem]">
-          <label class="mb-1 block text-sm text-gray-400">Operation</label>
+          <label class="mb-1 block text-sm text-gray-400">{{ t('transform.operation') }}</label>
           <select v-model="operation" class="select-field select-compact">
             <option v-for="op in sortedOperations" :key="op.value" :value="op.value">
-              {{ op.label }}
+              {{ optionLabel('operation', op.value, op.label) }}
             </option>
           </select>
         </div>
 
         <template v-if="directions.length">
           <div class="w-full max-w-[14rem]">
-            <label class="mb-1 block text-sm text-gray-400">Direction</label>
+            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.direction') }}</label>
             <select v-model="direction" class="select-field select-compact">
               <option v-for="d in directions" :key="d.value" :value="d.value">
-                {{ d.label }}
+                {{ optionLabel('direction', d.value, d.label) }}
               </option>
             </select>
           </div>
           <div v-if="modes.length" class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-gray-400">Mode</label>
+            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.mode') }}</label>
             <select v-model="mode" class="select-field select-compact">
               <option v-for="m in modes" :key="m.value" :value="m.value">
-                {{ m.label }}
+                {{ optionLabel('mode', m.value, m.label) }}
               </option>
             </select>
           </div>
           <div v-if="showTopicField" class="w-full max-w-[12rem]">
-            <label class="mb-1 block text-sm text-gray-400">Topic</label>
+            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.topic') }}</label>
             <select v-model="topic" class="select-field select-compact">
               <option v-for="t in topics" :key="t.value" :value="t.value">
                 {{ t.label }}
@@ -364,7 +374,7 @@ onMounted(loadOptions)
 
         <template v-if="styles.length">
           <div class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-gray-400">Style</label>
+            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.style') }}</label>
             <select v-model="style" class="select-field select-compact">
               <option v-for="s in styles" :key="s.value" :value="s.value">
                 {{ s.label }}
@@ -375,33 +385,37 @@ onMounted(loadOptions)
 
         <template v-if="languages.length && operation !== 'term'">
           <div class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-gray-400">Language</label>
+            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.language') }}</label>
             <select v-model="language" class="select-field select-compact">
               <option v-for="l in languages" :key="l.value" :value="l.value">
-                {{ l.label === 'en' ? 'English' : l.label === 'fa' ? 'Persian' : l.label }}
+                {{ optionLabel('language', l.value, l.label) }}
               </option>
             </select>
           </div>
         </template>
 
-        <div class="ml-auto">
+        <div v-if="isAdmin()" class="ms-auto">
           <RouterLink :to="instructionLink" class="btn-ghost inline-flex items-center gap-2 text-sm">
             <Icon name="instruction" />
-            Instruction
+            {{ t('transform.instruction') }}
           </RouterLink>
         </div>
       </div>
 
       <div v-if="showMovieField" class="max-w-md">
-        <label class="mb-1 block text-sm text-gray-400">Movie name</label>
-        <input v-model="movieName" class="input-field" placeholder="e.g. The Godfather" />
+        <label class="mb-1 block text-sm text-gray-400">{{ t('transform.movieName') }}</label>
+        <input
+          v-model="movieName"
+          class="input-field"
+          :placeholder="t('transform.moviePlaceholder')"
+        />
       </div>
 
       <template v-if="operation === 'compare'">
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <div class="mb-1 flex items-center justify-between gap-2">
-              <label class="text-sm text-gray-400">First word / phrase</label>
+              <label class="text-sm text-gray-400">{{ t('transform.firstWord') }}</label>
               <button
                 type="button"
                 class="btn-ghost px-2 py-1 text-xs"
@@ -409,20 +423,20 @@ onMounted(loadOptions)
                 @click="pasteInto('text1')"
               >
                 <Icon name="paste" />
-                Paste
+                {{ t('transform.paste') }}
               </button>
             </div>
             <input
               v-model="text1"
               class="input-field"
               :dir="text1Dir"
-              placeholder="e.g. ask"
+              :placeholder="t('transform.firstPlaceholder')"
               @keydown="onSubmitKeydown"
             />
           </div>
           <div>
             <div class="mb-1 flex items-center justify-between gap-2">
-              <label class="text-sm text-gray-400">Second word / phrase</label>
+              <label class="text-sm text-gray-400">{{ t('transform.secondWord') }}</label>
               <button
                 type="button"
                 class="btn-ghost px-2 py-1 text-xs"
@@ -430,14 +444,14 @@ onMounted(loadOptions)
                 @click="pasteInto('text2')"
               >
                 <Icon name="paste" />
-                Paste
+                {{ t('transform.paste') }}
               </button>
             </div>
             <input
               v-model="text2"
               class="input-field"
               :dir="text2Dir"
-              placeholder="e.g. request"
+              :placeholder="t('transform.secondPlaceholder')"
               @keydown="onSubmitKeydown"
             />
           </div>
@@ -446,7 +460,7 @@ onMounted(loadOptions)
 
       <div v-else>
         <div class="mb-1 flex items-center justify-between gap-2">
-          <label class="text-sm text-gray-400">Input text</label>
+          <label class="text-sm text-gray-400">{{ t('transform.inputText') }}</label>
           <button
             type="button"
             class="btn-ghost px-2 py-1 text-xs"
@@ -454,7 +468,7 @@ onMounted(loadOptions)
             @click="pasteInto('text')"
           >
             <Icon name="paste" />
-            Paste
+            {{ t('transform.paste') }}
           </button>
         </div>
         <textarea
@@ -462,7 +476,7 @@ onMounted(loadOptions)
           rows="6"
           class="input-field resize-y"
           :dir="inputDir"
-          placeholder="Enter text to transform... (Enter to submit, Shift+Enter for newline)"
+          :placeholder="t('transform.inputPlaceholder')"
           @keydown="onSubmitKeydown"
         />
       </div>
@@ -472,29 +486,61 @@ onMounted(loadOptions)
 
       <button class="btn-primary" type="submit" :disabled="loading || !canSubmit">
         <Icon name="transform" />
-        {{ loading ? 'Processing...' : 'Transform' }}
+        {{ loading ? t('transform.processing') : t('transform.submit') }}
       </button>
     </form>
 
-    <div v-if="result" class="card space-y-3">
-      <div class="flex flex-wrap items-center gap-3 text-sm text-gray-400">
-        <span class="rounded bg-accent/20 px-2 py-0.5 text-accent">{{ result.type_display }}</span>
-        <span>{{ result.model }}</span>
-        <span>{{ resultDate }}</span>
+    <section
+      v-if="result"
+      :aria-label="t('transform.result')"
+      class="overflow-hidden rounded-xl border border-surface-border border-s-4 border-s-accent bg-surface-raised shadow-lg"
+    >
+      <header
+        class="flex flex-wrap items-center gap-3 border-b border-surface-border px-5 py-4 sm:px-6"
+      >
+        <span
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent"
+          aria-hidden="true"
+        >
+          <Icon name="transform" />
+        </span>
+        <div class="min-w-0">
+          <p class="truncate font-semibold text-white">{{ result.type_display }}</p>
+          <p class="truncate text-sm text-gray-400">
+            <template v-if="isAdmin()"
+              >{{ result.model }}<template v-if="resultDate"> · </template></template
+            ><template v-if="resultDate">{{ resultDate }}</template>
+          </p>
+        </div>
         <button
           type="button"
-          class="btn-ghost ml-auto px-2 py-1 text-xs"
+          class="btn-ghost ms-auto px-3 py-2 text-sm"
+          :class="
+            copyFeedback === t('transform.copied')
+              ? 'border-accent text-accent hover:text-accent'
+              : ''
+          "
           :disabled="!canCopy"
           @click="copyResult"
         >
-          <Icon :name="copyFeedback === 'Copied' ? 'check' : 'copy'" />
-          {{ copyFeedback || 'Copy' }}
+          <Icon :name="copyFeedback === t('transform.copied') ? 'check' : 'copy'" />
+          {{ copyFeedback || t('transform.copy') }}
         </button>
+      </header>
+      <div class="px-5 py-5 sm:px-6 sm:py-6">
+        <MarkdownPreview
+          :content="result.result_text"
+          :dir="resultDir"
+          class="!border-0 !bg-transparent !p-0"
+        />
       </div>
-      <div>
-        <h3 class="mb-1 text-sm font-medium text-gray-400">Result</h3>
-        <MarkdownPreview :content="result.result_text" :dir="resultDir" />
+      <div class="px-5 pb-5 sm:px-6">
+        <HistoryFeedback
+          :key="result.id"
+          :history-id="result.id"
+          :my-reaction="result.my_reaction"
+        />
       </div>
-    </div>
+    </section>
   </div>
 </template>

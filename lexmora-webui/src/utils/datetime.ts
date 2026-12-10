@@ -1,4 +1,6 @@
-/** Format an ISO UTC timestamp as local `YYYY-MM-DD HH:mm`. */
+import { getLocale } from '../i18n'
+
+/** Format an ISO UTC timestamp as local `YYYY-MM-DD HH:mm` (Jalali + Persian digits in fa locale). */
 export function formatLocalDateTime(iso?: string | null, fallback?: string | null): string {
   const raw = iso?.trim() || fallback?.trim()
   if (!raw) return ''
@@ -10,6 +12,17 @@ export function formatLocalDateTime(iso?: string | null, fallback?: string | nul
     date = new Date(legacy.includes('T') || /[Z+-]\d{2}/.test(legacy) ? legacy : legacy.replace(' ', 'T') + 'Z')
   }
   if (Number.isNaN(date.getTime())) return raw
+
+  if (getLocale() === 'fa') {
+    return new Intl.DateTimeFormat('fa-IR', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(date)
+  }
 
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')

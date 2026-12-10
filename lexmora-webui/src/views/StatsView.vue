@@ -1,35 +1,31 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { api, type StatsResponse } from '../api/client'
+import { useI18n } from '../i18n'
 
+const { t } = useI18n()
 const stats = ref<StatsResponse | null>(null)
 const loading = ref(true)
 const error = ref('')
 
-const periods = [
-  { key: 'today' as const, label: 'Today' },
-  { key: 'yesterday' as const, label: 'Yesterday' },
-  { key: 'week' as const, label: 'Week' },
-  { key: 'month' as const, label: 'Month' },
-  { key: 'all_time' as const, label: 'All time' },
-]
+const periods = ['today', 'yesterday', 'week', 'month', 'all_time'] as const
 
 const categories = [
-  { key: 'simplify' as const, label: 'Simplify' },
-  { key: 'en_fa' as const, label: 'English-Persian' },
-  { key: 'fa_en' as const, label: 'Persian-English' },
-  { key: 'term' as const, label: 'Term' },
-  { key: 'refine' as const, label: 'Refine' },
-  { key: 'symptoms' as const, label: 'Symptoms' },
-  { key: 'compare' as const, label: 'Compare' },
-  { key: 'grammar' as const, label: 'Grammar' },
-]
+  'simplify',
+  'en_fa',
+  'fa_en',
+  'term',
+  'refine',
+  'symptoms',
+  'compare',
+  'grammar',
+] as const
 
 onMounted(async () => {
   try {
     stats.value = await api.getStats()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load stats'
+    error.value = e instanceof Error ? e.message : t('stats.loadFailed')
   } finally {
     loading.value = false
   }
@@ -38,29 +34,27 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6">
-    <div v-if="loading" class="text-gray-500">Loading...</div>
+    <div v-if="loading" class="text-gray-500">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="text-red-400">{{ error }}</div>
 
     <div v-else-if="stats" class="card overflow-x-auto p-0">
-      <table class="w-full text-left text-sm">
+      <table class="w-full text-start text-sm">
         <thead class="border-b border-surface-border bg-surface text-gray-400">
           <tr>
-            <th class="px-4 py-3">Period</th>
-            <th v-for="cat in categories" :key="cat.key" class="px-4 py-3">{{ cat.label }}</th>
-            <th class="px-4 py-3 font-semibold">Total</th>
+            <th class="px-4 py-3">{{ t('stats.period') }}</th>
+            <th v-for="cat in categories" :key="cat" class="px-4 py-3">
+              {{ t(`stats.cat.${cat}`) }}
+            </th>
+            <th class="px-4 py-3 font-semibold">{{ t('stats.total') }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="period in periods"
-            :key="period.key"
-            class="border-b border-surface-border"
-          >
-            <td class="px-4 py-3 font-medium text-white">{{ period.label }}</td>
-            <td v-for="cat in categories" :key="cat.key" class="px-4 py-3 text-gray-300">
-              {{ stats[period.key][cat.key] }}
+          <tr v-for="period in periods" :key="period" class="border-b border-surface-border">
+            <td class="px-4 py-3 font-medium text-white">{{ t(`stats.period.${period}`) }}</td>
+            <td v-for="cat in categories" :key="cat" class="px-4 py-3 text-gray-300">
+              {{ stats[period][cat] }}
             </td>
-            <td class="px-4 py-3 font-semibold text-accent">{{ stats[period.key].total }}</td>
+            <td class="px-4 py-3 font-semibold text-accent">{{ stats[period].total }}</td>
           </tr>
         </tbody>
       </table>

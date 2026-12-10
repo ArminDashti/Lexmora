@@ -30,6 +30,15 @@ type HistoryListFilter struct {
 	Types     []string
 	From      *time.Time
 	To        *time.Time
+	// UserID, when set, fills each item's MyReaction (viewer-scoped).
+	UserID *uuid.UUID
+}
+
+func viewerIDString(userID *uuid.UUID) string {
+	if userID == nil {
+		return uuid.Nil.String()
+	}
+	return userID.String()
 }
 
 func appendHistoryTypeFilter(where []string, args []any, types []string) ([]string, []any) {
@@ -80,8 +89,13 @@ func (r *HistoryRepository) Create(ctx context.Context, record domain.HistoryRec
 	return &h, nil
 }
 
-func (r *HistoryRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.HistoryRecord, error) {
-	return r.scanOne(ctx, `SELECT id, type, input_text, result_text, model, instruction_key, metadata, created_at FROM history WHERE id = ?`, id)
+func (r *HistoryRepository) GetByID(ctx context.Context, id uuid.UUID, userID *uuid.UUID) (*domain.HistoryRecord, error) {
+	return r.scanOne(ctx, `
+		SELECT id, type, input_text, result_text, model, instruction_key, metadata, created_at,
+			(SELECT COUNT(*) FROM history_reactions r WHERE r.history_id = history.id AND r.value = 1),
+			(SELECT COUNT(*) FROM history_reactions r WHERE r.history_id = history.id AND r.value = -1),
+			(SELECT COALESCE((SELECT value FROM history_reactions r WHERE r.history_id = history.id AND r.user_id = ?), 0))
+		FROM history WHERE id = ?`, viewerIDString(userID), id)
 }
 
 func (r *HistoryRepository) List(ctx context.Context, filter HistoryListFilter) ([]domain.HistoryRecord, error) {
@@ -111,7 +125,8 @@ func (r *HistoryRepository) List(ctx context.Context, filter HistoryListFilter) 
 	}
 
 	where := []string{"1=1"}
-	args := []any{}
+	// First arg feeds the my-reaction subquery in the SELECT list.
+	args := []any{viewerIDString(filter.UserID)}
 
 	where, args = appendHistoryTypeFilter(where, args, filter.Types)
 	if filter.From != nil {
@@ -126,7 +141,10 @@ func (r *HistoryRepository) List(ctx context.Context, filter HistoryListFilter) 
 	args = append(args, limit, filter.Offset)
 
 	query := fmt.Sprintf(`
-		SELECT id, type, input_text, result_text, model, instruction_key, metadata, created_at
+		SELECT id, type, input_text, result_text, model, instruction_key, metadata, created_at,
+			(SELECT COUNT(*) FROM history_reactions r WHERE r.history_id = history.id AND r.value = 1),
+			(SELECT COUNT(*) FROM history_reactions r WHERE r.history_id = history.id AND r.value = -1),
+			(SELECT COALESCE((SELECT value FROM history_reactions r WHERE r.history_id = history.id AND r.user_id = ?), 0))
 		FROM history
 		WHERE %s
 		ORDER BY %s %s
@@ -143,7 +161,8 @@ func (r *HistoryRepository) List(ctx context.Context, filter HistoryListFilter) 
 	for rows.Next() {
 		var h domain.HistoryRecord
 		var metaBytes []byte
-		if err := rows.Scan(&h.ID, &h.Type, &h.InputText, &h.ResultText, &h.Model, &h.InstructionKey, &metaBytes, &h.CreatedAt); err != nil {
+		if err := rows.Scan(&h.ID, &h.Type, &h.InputText, &h.ResultText, &h.Model, &h.InstructionKey, &metaBytes, &h.CreatedAt,
+			&h.Likes, &h.Dislikes, &h.MyReaction); err != nil {
 			return nil, fmt.Errorf("scan history: %w", err)
 		}
 		h.Metadata = metaBytes
@@ -318,6 +337,7 @@ func (r *HistoryRepository) scanOne(ctx context.Context, query string, args ...a
 	var metaBytes []byte
 	err := r.conn.QueryRowContext(ctx, query, args...).Scan(
 		&h.ID, &h.Type, &h.InputText, &h.ResultText, &h.Model, &h.InstructionKey, &metaBytes, &h.CreatedAt,
+		&h.Likes, &h.Dislikes, &h.MyReaction,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound

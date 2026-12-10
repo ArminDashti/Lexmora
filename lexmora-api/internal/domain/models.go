@@ -7,20 +7,51 @@ import (
 	"github.com/google/uuid"
 )
 
+const (
+	RoleAdmin = "admin"
+	RoleUser  = "user"
+)
+
+const (
+	AuthProviderPassword  = "password"
+	AuthProviderGoogle    = "google"
+	AuthProviderMicrosoft = "microsoft"
+)
+
 type User struct {
-	ID           uuid.UUID `json:"id"`
-	Username     string    `json:"username"`
-	PasswordHash string    `json:"-"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID            uuid.UUID  `json:"id"`
+	Username      string     `json:"username"`
+	Email         string     `json:"email"`
+	FirstName     string     `json:"first_name"`
+	LastName      string     `json:"last_name"`
+	Role          string     `json:"role"`
+	IsActive      bool       `json:"is_active"`
+	AuthProvider  string     `json:"auth_provider"`
+	OAuthSubject  string     `json:"-"`
+	EmailVerified bool       `json:"email_verified"`
+	PasswordHash  string     `json:"-"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+	LastLoginAt   *time.Time `json:"last_login_at,omitempty"`
+}
+
+func (u *User) DisplayName() string {
+	name := ""
+	if u.FirstName != "" || u.LastName != "" {
+		name = u.FirstName + " " + u.LastName
+	} else {
+		name = u.Username
+	}
+	return name
 }
 
 type AppSettings struct {
-	OpenRouterAPIKey  string    `json:"openrouter_api_key"`
-	GeminiAPIKey      string    `json:"gemini_api_key"`
-	OpenCodeGoAPIKey  string    `json:"opencode_go_api_key"`
-	APIProvider       string    `json:"api_provider"`
-	ModelName         string    `json:"model_name"`
-	UpdatedAt         time.Time `json:"updated_at"`
+	OpenRouterAPIKey string    `json:"openrouter_api_key"`
+	GeminiAPIKey     string    `json:"gemini_api_key"`
+	OpenCodeGoAPIKey string    `json:"opencode_go_api_key"`
+	APIProvider      string    `json:"api_provider"`
+	ModelName        string    `json:"model_name"`
+	UpdatedAt        time.Time `json:"updated_at"`
 }
 
 type Instruction struct {
@@ -74,8 +105,16 @@ func (t HistoryType) DisplayName() string {
 	}
 }
 
+// Reaction values stored on a history entry by a user.
+const (
+	ReactionDislike = -1
+	ReactionNone    = 0
+	ReactionLike    = 1
+)
+
 type HistoryRecord struct {
 	ID             uuid.UUID       `json:"id"`
+	UserID         *uuid.UUID      `json:"user_id,omitempty"`
 	Type           HistoryType     `json:"type"`
 	TypeDisplay    string          `json:"type_display"`
 	Mode           string          `json:"mode"`
@@ -87,18 +126,28 @@ type HistoryRecord struct {
 	CreatedAt      time.Time       `json:"created_at"`
 	FormattedDate  string          `json:"formatted_date"`
 	QuizShownCount int             `json:"-"`
+	Likes          int             `json:"likes"`
+	Dislikes       int             `json:"dislikes"`
+	MyReaction     int             `json:"my_reaction"`
+}
+
+// ReactionResult is the authoritative like/dislike state after a vote.
+type ReactionResult struct {
+	Likes      int `json:"likes"`
+	Dislikes   int `json:"dislikes"`
+	MyReaction int `json:"my_reaction"`
 }
 
 type StatsBucket struct {
-	Simplify  int `json:"simplify"`
-	EnFa      int `json:"en_fa"`
-	FaEn      int `json:"fa_en"`
-	Term      int `json:"term"`
-	Refine    int `json:"refine"`
-	Symptoms  int `json:"symptoms"`
-	Compare   int `json:"compare"`
-	Grammar   int `json:"grammar"`
-	Total     int `json:"total"`
+	Simplify int `json:"simplify"`
+	EnFa     int `json:"en_fa"`
+	FaEn     int `json:"fa_en"`
+	Term     int `json:"term"`
+	Refine   int `json:"refine"`
+	Symptoms int `json:"symptoms"`
+	Compare  int `json:"compare"`
+	Grammar  int `json:"grammar"`
+	Total    int `json:"total"`
 }
 
 type HistoryListPage struct {
@@ -126,6 +175,9 @@ type TransformResult struct {
 	InstructionKey string      `json:"instruction_key"`
 	CreatedAt      time.Time   `json:"created_at"`
 	FormattedDate  string      `json:"formatted_date"`
+	Likes          int         `json:"likes"`
+	Dislikes       int         `json:"dislikes"`
+	MyReaction     int         `json:"my_reaction"`
 }
 
 type APIError struct {
@@ -134,8 +186,21 @@ type APIError struct {
 }
 
 type LoginResponse struct {
-	Token    string `json:"token"`
-	Username string `json:"username"`
+	Token     string `json:"token"`
+	UserID    string `json:"user_id"`
+	Username  string `json:"username"`
+	Email     string `json:"email"`
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	Role      string `json:"role"`
+	IsActive  bool   `json:"is_active"`
+}
+
+// AuthProvidersResponse tells the login page which sign-in methods to offer.
+type AuthProvidersResponse struct {
+	Email     bool `json:"email"`
+	Google    bool `json:"google"`
+	Microsoft bool `json:"microsoft"`
 }
 
 // ScientificTopics are required extras when mode is scientific.
@@ -189,26 +254,26 @@ func buildInstructionKeys() []string {
 
 // OldInstructionKeyMigrations maps legacy keys to the new naming scheme.
 var OldInstructionKeyMigrations = map[string]string{
-	"en-to-fa-general":     "translate-english-persian-general",
-	"en-to-fa-movie":       "translate-english-persian-movie",
-	"en-to-fa-formal":      "translate-english-persian-formal",
-	"en-to-fa-scientific":  "translate-english-persian-scientific-general",
-	"en-to-fa-music":       "translate-english-persian-music",
-	"fa-to-en-general":     "translate-persian-english-general",
-	"fa-to-en-formal":      "translate-persian-english-formal",
-	"fa-to-en-scientific":  "translate-persian-english-scientific-general",
-	"simplify-en":          "simplify-english-english",
-	"refine-to-everyday":   "refine-english-english-everyday",
-	"refine-to-formal":     "refine-english-english-formal",
-	"refine-to-slang":      "refine-english-english-slang",
-	"symptoms":             "symptoms-english-english",
-	"term-for-everyday":    "term-english-english-everyday",
-	"term-for-formal":      "term-english-english-formal",
-	"term-for-slang":       "term-english-english-slang",
-	"compare-en":           "compare-english-english",
-	"compare-fa":           "compare-persian-persian",
-	"grammar-en":           "grammar-english-english",
-	"grammar-fa":           "grammar-persian-persian",
+	"en-to-fa-general":    "translate-english-persian-general",
+	"en-to-fa-movie":      "translate-english-persian-movie",
+	"en-to-fa-formal":     "translate-english-persian-formal",
+	"en-to-fa-scientific": "translate-english-persian-scientific-general",
+	"en-to-fa-music":      "translate-english-persian-music",
+	"fa-to-en-general":    "translate-persian-english-general",
+	"fa-to-en-formal":     "translate-persian-english-formal",
+	"fa-to-en-scientific": "translate-persian-english-scientific-general",
+	"simplify-en":         "simplify-english-english",
+	"refine-to-everyday":  "refine-english-english-everyday",
+	"refine-to-formal":    "refine-english-english-formal",
+	"refine-to-slang":     "refine-english-english-slang",
+	"symptoms":            "symptoms-english-english",
+	"term-for-everyday":   "term-english-english-everyday",
+	"term-for-formal":     "term-english-english-formal",
+	"term-for-slang":      "term-english-english-slang",
+	"compare-en":          "compare-english-english",
+	"compare-fa":          "compare-persian-persian",
+	"grammar-en":          "grammar-english-english",
+	"grammar-fa":          "grammar-persian-persian",
 }
 
 func FormatDateTime(t time.Time) string {

@@ -1,22 +1,69 @@
+import { t } from '../i18n'
+
 const TOKEN_KEY = 'lexmora_token'
 const USERNAME_KEY = 'lexmora_username'
+const USER_ID_KEY = 'lexmora_user_id'
+const EMAIL_KEY = 'lexmora_email'
+const FIRST_NAME_KEY = 'lexmora_first_name'
+const LAST_NAME_KEY = 'lexmora_last_name'
+const ROLE_KEY = 'lexmora_role'
+
+export type UserRole = 'admin' | 'user'
+
+export interface AuthProfile {
+  user_id?: string
+  email?: string
+  first_name?: string
+  last_name?: string
+  role?: string
+}
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
 }
 
-export function setAuth(token: string, username: string) {
+export function setAuth(token: string, username: string, profile?: AuthProfile) {
   localStorage.setItem(TOKEN_KEY, token)
   localStorage.setItem(USERNAME_KEY, username)
+  if (profile?.user_id) localStorage.setItem(USER_ID_KEY, profile.user_id)
+  if (profile?.email) localStorage.setItem(EMAIL_KEY, profile.email)
+  if (profile?.first_name) localStorage.setItem(FIRST_NAME_KEY, profile.first_name)
+  if (profile?.last_name) localStorage.setItem(LAST_NAME_KEY, profile.last_name)
+  if (profile?.role) localStorage.setItem(ROLE_KEY, profile.role)
 }
 
 export function clearAuth() {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(USERNAME_KEY)
+  localStorage.removeItem(USER_ID_KEY)
+  localStorage.removeItem(EMAIL_KEY)
+  localStorage.removeItem(FIRST_NAME_KEY)
+  localStorage.removeItem(LAST_NAME_KEY)
+  localStorage.removeItem(ROLE_KEY)
 }
 
 export function getUsername(): string | null {
   return localStorage.getItem(USERNAME_KEY)
+}
+
+export function getUserId(): string | null {
+  return localStorage.getItem(USER_ID_KEY)
+}
+
+export function getRole(): string | null {
+  return localStorage.getItem(ROLE_KEY)
+}
+
+export function isAdmin(): boolean {
+  return getRole() === 'admin'
+}
+
+export function getDisplayName(): string {
+  const first = localStorage.getItem(FIRST_NAME_KEY)?.trim() ?? ''
+  const last = localStorage.getItem(LAST_NAME_KEY)?.trim() ?? ''
+  const name = `${first} ${last}`.trim()
+  if (name) return name
+  return localStorage.getItem(EMAIL_KEY) || getUsername() || ''
 }
 
 export function isAuthenticated(): boolean {
@@ -36,6 +83,11 @@ function apiUrl(path: string): string {
   return `${apiBase}${rel.startsWith('/') ? rel : `/${rel}`}`
 }
 
+// Full-page URL that starts Google/Microsoft OAuth on the API.
+export function oauthStartUrl(provider: 'google' | 'microsoft'): string {
+  return apiUrl(`/auth/oauth/${provider}`)
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -52,12 +104,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (res.status === 401) {
     clearAuth()
     window.location.href = `${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}/login`
-    throw new Error('Unauthorized')
+    throw new Error(t('api.unauthorized'))
   }
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }))
-    throw new Error(body.error || 'Request failed')
+    throw new Error(body.error || t('api.requestFailed'))
   }
 
   if (res.status === 204) {
@@ -68,10 +120,45 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  login: (username: string, password: string) =>
-    request<{ token: string; username: string }>('/auth/login', {
+  login: (identifier: string, password: string) =>
+    request<LoginResponse>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ email: identifier, username: identifier, password }),
+    }),
+
+  register: (payload: RegisterPayload) =>
+    request<LoginResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getAuthProviders: () => request<AuthProviders>('/auth/providers'),
+
+  listUsers: (params: { q?: string; role?: string; is_active?: boolean } = {}) => {
+    const q = new URLSearchParams()
+    if (params.q) q.set('q', params.q)
+    if (params.role) q.set('role', params.role)
+    if (params.is_active != null) q.set('is_active', String(params.is_active))
+    const suffix = q.toString() ? `?${q}` : ''
+    return request<ManagedUser[]>(`/users${suffix}`)
+  },
+
+  createUser: (payload: CreateUserPayload) =>
+    request<ManagedUser>('/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateUser: (id: string, payload: UpdateUserPayload) =>
+    request<ManagedUser>(`/users/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  resetUserPassword: (id: string, password: string) =>
+    request<void>(`/users/${id}/password`, {
+      method: 'POST',
+      body: JSON.stringify({ password }),
     }),
 
   transform: (payload: Record<string, unknown>) =>
@@ -120,6 +207,12 @@ export const api = {
   deleteHistory: (id: string) =>
     request<void>(`/history/${id}`, { method: 'DELETE' }),
 
+  setReaction: (id: string, value: number) =>
+    request<ReactionResult>(`/history/${id}/reaction`, {
+      method: 'PUT',
+      body: JSON.stringify({ value }),
+    }),
+
   getStats: () => request<StatsResponse>('/stats'),
 
   getInstructions: () => request<Instruction[]>('/instructions'),
@@ -167,6 +260,15 @@ export interface TransformResult {
   instruction_key: string
   created_at?: string
   formatted_date: string
+  likes: number
+  dislikes: number
+  my_reaction: number
+}
+
+export interface ReactionResult {
+  likes: number
+  dislikes: number
+  my_reaction: number
 }
 
 export interface OptionItem {
@@ -227,6 +329,9 @@ export interface HistoryRecord {
   metadata?: Record<string, string>
   created_at?: string
   formatted_date: string
+  likes: number
+  dislikes: number
+  my_reaction: number
 }
 
 export interface QuizQuestion {
@@ -289,4 +394,60 @@ export interface CreditsInfo {
   total_usage: number | null
   limit_remaining: number | null
   usage: number | null
+}
+
+export interface LoginResponse {
+  token: string
+  user_id: string
+  username: string
+  email: string
+  first_name: string
+  last_name: string
+  role: UserRole
+  is_active: boolean
+}
+
+export interface RegisterPayload {
+  email: string
+  first_name: string
+  last_name: string
+  password: string
+}
+
+export interface AuthProviders {
+  email: boolean
+  google: boolean
+  microsoft: boolean
+}
+
+export interface ManagedUser {
+  id: string
+  username: string
+  email: string
+  first_name: string
+  last_name: string
+  role: UserRole
+  is_active: boolean
+  auth_provider?: string
+  email_verified?: boolean
+  created_at: string
+  updated_at: string
+  last_login_at?: string
+}
+
+export interface CreateUserPayload {
+  email: string
+  first_name: string
+  last_name: string
+  password: string
+  role: UserRole
+  is_active?: boolean
+}
+
+export interface UpdateUserPayload {
+  email?: string
+  first_name?: string
+  last_name?: string
+  role?: UserRole
+  is_active?: boolean
 }

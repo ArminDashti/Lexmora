@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { registerSW } from 'virtual:pwa-register'
+import './i18n'
 import './style.css'
 
 registerSW({ immediate: true })

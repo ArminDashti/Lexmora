@@ -9,14 +9,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gin-contrib/cors"
-	"github.com/gin-gonic/gin"
 	"github.com/ArminDashti/lexmora-api/internal/config"
 	"github.com/ArminDashti/lexmora-api/internal/db"
 	"github.com/ArminDashti/lexmora-api/internal/handler"
 	"github.com/ArminDashti/lexmora-api/internal/middleware"
 	"github.com/ArminDashti/lexmora-api/internal/repository"
 	"github.com/ArminDashti/lexmora-api/internal/service"
+	"github.com/gin-contrib/cors"
+	"github.com/gin-gonic/gin"
 )
 
 func main() {
@@ -60,15 +60,19 @@ func main() {
 	historyService := service.NewHistoryService(historyRepo)
 	statsService := service.NewStatsService(historyRepo)
 	quizService := service.NewQuizService(historyRepo)
+	userService := service.NewUserService(userRepo)
+	oauthService := service.NewOAuthService(cfg.GoogleClientID, cfg.GoogleClientSecret, cfg.MicrosoftClientID, cfg.MicrosoftClientSecret, cfg.MicrosoftTenant)
 
-	if err := authService.EnsureDefaultUser(ctx, cfg.DefaultUsername, cfg.DefaultPassword); err != nil {
-		log.Fatalf("default user: %v", err)
+	if err := authService.EnsureAdminUser(ctx, service.AdminSeed{
+		Email: cfg.AdminEmail, FirstName: cfg.AdminFirstName, LastName: cfg.AdminLastName, Password: cfg.AdminPassword,
+	}); err != nil {
+		log.Fatalf("admin user: %v", err)
 	}
 	if err := instructionService.EnsureDefaults(ctx); err != nil {
 		log.Fatalf("instructions: %v", err)
 	}
 
-	h := handler.New(authService, transformService, historyService, statsService, settingsService, instructionService, quizService, openRouter, openCodeGo)
+	h := handler.New(authService, transformService, historyService, statsService, settingsService, instructionService, quizService, userService, oauthService, cfg.FrontendURL, cfg.PublicBaseURL, openRouter, openCodeGo)
 
 	router := gin.Default()
 	router.Use(cors.New(cors.Config{
@@ -80,28 +84,51 @@ func main() {
 
 	router.GET("/api/v1/health", h.Health)
 	router.POST("/api/v1/auth/login", h.Login)
+	router.POST("/api/v1/auth/register", h.Register)
+	router.GET("/api/v1/auth/providers", h.AuthProviders)
+	router.GET("/api/v1/auth/oauth/:provider", h.OAuthStart)
+	router.GET("/api/v1/auth/oauth/:provider/callback", h.OAuthCallback)
 
 	api := router.Group("/api/v1")
 	api.Use(middleware.JWTAuth(authService))
 	{
+		api.GET("/auth/me", h.Me)
 		api.POST("/transform", h.Transform)
 		api.GET("/transform/options", h.GetTransformOptions)
 		api.GET("/history", h.ListHistory)
 		api.GET("/history/:id", h.GetHistory)
 		api.DELETE("/history/:id", h.DeleteHistory)
+		api.PUT("/history/:id/reaction", h.SetReaction)
 		api.POST("/quiz", h.CreateQuiz)
 		api.GET("/stats", h.GetStats)
 
-		api.GET("/instructions", h.ListInstructions)
-		api.POST("/instructions", h.CreateInstruction)
-		api.GET("/instructions/:key", h.GetInstruction)
-		api.PUT("/instructions/:key", h.PutInstruction)
+		instructions := api.Group("/instructions")
+		instructions.Use(middleware.RequireAdmin(authService))
+		{
+			instructions.GET("", h.ListInstructions)
+			instructions.POST("", h.CreateInstruction)
+			instructions.GET("/:key", h.GetInstruction)
+			instructions.PUT("/:key", h.PutInstruction)
+		}
 
-		api.GET("/settings", h.GetSettings)
-		api.PATCH("/settings", h.PatchSettings)
-		api.DELETE("/settings/data", h.ClearData)
-		api.GET("/settings/models", h.SearchModels)
-		api.GET("/settings/credits", h.GetCredits)
+		users := api.Group("/users")
+		users.Use(middleware.RequireAdmin(authService))
+		{
+			users.GET("", h.ListUsers)
+			users.POST("", h.CreateUser)
+			users.PATCH("/:id", h.UpdateUser)
+			users.POST("/:id/password", h.ResetUserPassword)
+		}
+
+		settings := api.Group("/settings")
+		settings.Use(middleware.RequireAdmin(authService))
+		{
+			settings.GET("", h.GetSettings)
+			settings.PATCH("", h.PatchSettings)
+			settings.DELETE("/data", h.ClearData)
+			settings.GET("/models", h.SearchModels)
+			settings.GET("/credits", h.GetCredits)
+		}
 	}
 
 	if cfg.StaticDir != "" {

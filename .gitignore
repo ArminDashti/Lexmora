@@ -51,3 +51,8 @@ graphify-out/
 .cursor/hooks.json
 .cursor/agents/
 .cursor/tools/
+
+# sqlite runtime sidecars + tool session stats (local only)
+*.db-shm
+*.db-wal
+.github/context-mode/

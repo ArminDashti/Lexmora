@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { HistoryRecord } from '../api/client'
+import { isAdmin, type HistoryRecord } from '../api/client'
 import Icon from './Icon.vue'
+import HistoryFeedback, { type FeedbackState } from './HistoryFeedback.vue'
 import MarkdownPreview from './MarkdownPreview.vue'
 import { formatLocalDateTime } from '../utils/datetime'
 import { textDir } from '../utils/textDirection'
+import { useI18n } from '../i18n'
 
+const { t } = useI18n()
 const props = defineProps<{ item: HistoryRecord }>()
-defineEmits<{ close: [] }>()
+defineEmits<{ close: []; 'feedback-changed': [state: FeedbackState] }>()
 
 const localDate = computed(() =>
   formatLocalDateTime(props.item.created_at, props.item.formatted_date)
@@ -19,7 +22,7 @@ const localDate = computed(() =>
     <div class="card max-h-[90vh] w-full max-w-2xl overflow-y-auto">
       <div class="mb-4 flex items-start justify-between">
         <div>
-          <h3 class="text-lg font-semibold text-white">History details</h3>
+          <h3 class="text-lg font-semibold text-white">{{ t('modal.details') }}</h3>
           <p class="text-sm text-gray-400">{{ localDate }}</p>
         </div>
         <button class="inline-flex text-gray-400 hover:text-white" @click="$emit('close')">
@@ -29,23 +32,23 @@ const localDate = computed(() =>
 
       <dl class="space-y-4 text-sm">
         <div>
-          <dt class="text-gray-500">Type</dt>
+          <dt class="text-gray-500">{{ t('common.type') }}</dt>
           <dd class="text-white">{{ item.type_display }}</dd>
         </div>
         <div>
           <dt class="text-gray-500">Mode</dt>
           <dd class="text-white">{{ item.mode || '—' }}</dd>
         </div>
-        <div>
-          <dt class="text-gray-500">Model</dt>
+        <div v-if="isAdmin()">
+          <dt class="text-gray-500">{{ t('common.model') }}</dt>
           <dd class="text-white">{{ item.model }}</dd>
         </div>
-        <div>
-          <dt class="text-gray-500">Instruction</dt>
+        <div v-if="isAdmin()">
+          <dt class="text-gray-500">{{ t('modal.instruction') }}</dt>
           <dd class="text-white">{{ item.instruction_key }}</dd>
         </div>
         <div>
-          <dt class="text-gray-500">Input</dt>
+          <dt class="text-gray-500">{{ t('common.input') }}</dt>
           <dd
             class="whitespace-pre-wrap rounded-lg border border-surface-border bg-surface p-3 text-gray-100"
             :dir="textDir(item.input_text)"
@@ -54,12 +57,18 @@ const localDate = computed(() =>
           </dd>
         </div>
         <div>
-          <dt class="text-gray-500">Result</dt>
+          <dt class="text-gray-500">{{ t('common.result') }}</dt>
           <dd>
             <MarkdownPreview :content="item.result_text" />
           </dd>
         </div>
       </dl>
+      <HistoryFeedback
+        class="mt-4"
+        :history-id="item.id"
+        :my-reaction="item.my_reaction"
+        @change="$emit('feedback-changed', $event)"
+      />
     </div>
   </div>
 </template>
