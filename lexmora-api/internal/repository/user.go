@@ -19,13 +19,13 @@ func NewUserRepository(conn *sql.DB) *UserRepository {
 	return &UserRepository{conn: conn}
 }
 
-const userColumns = `id, username, email, first_name, last_name, role, is_active, auth_provider, oauth_subject, email_verified, password_hash, created_at, updated_at, last_login_at`
+const userColumns = `id, username, email, first_name, last_name, role, is_active, auth_provider, oauth_subject, email_verified, password_hash, created_at, updated_at, last_login_at, last_login_ip, last_login_user_agent, login_count`
 
 func scanUser(scanner interface{ Scan(dest ...any) error }) (*domain.User, error) {
 	var u domain.User
 	var isActive, emailVerified int
 	var lastLogin sql.NullTime
-	if err := scanner.Scan(&u.ID, &u.Username, &u.Email, &u.FirstName, &u.LastName, &u.Role, &isActive, &u.AuthProvider, &u.OAuthSubject, &emailVerified, &u.PasswordHash, &u.CreatedAt, &u.UpdatedAt, &lastLogin); err != nil {
+	if err := scanner.Scan(&u.ID, &u.Username, &u.Email, &u.FirstName, &u.LastName, &u.Role, &isActive, &u.AuthProvider, &u.OAuthSubject, &emailVerified, &u.PasswordHash, &u.CreatedAt, &u.UpdatedAt, &lastLogin, &u.LastLoginIP, &u.LastLoginUserAgent, &u.LoginCount); err != nil {
 		return nil, err
 	}
 	u.IsActive = isActive != 0
@@ -234,11 +234,78 @@ func (r *UserRepository) LinkOAuthIdentity(ctx context.Context, id uuid.UUID, pr
 	return nil
 }
 
-func (r *UserRepository) TouchLastLogin(ctx context.Context, id uuid.UUID) error {
-	_, err := r.conn.ExecContext(ctx, `
-		UPDATE users SET last_login_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = ?
-	`, id.String())
-	return err
+// LoginRecordInput is one sign-in attempt by a known account. Values are
+// expected to be sanitized by the caller (see service.normalizeLoginInfo).
+type LoginRecordInput struct {
+	UserID       uuid.UUID
+	IPAddress    string
+	UserAgent    string
+	AuthProvider string
+	Successful   bool
+}
+
+// RecordLogin appends one row to the login audit trail. A successful
+// attempt also refreshes the user's last-login snapshot and counter.
+// Both writes share one transaction on the serialized SQLite connection.
+func (r *UserRepository) RecordLogin(ctx context.Context, in LoginRecordInput) error {
+	tx, err := r.conn.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if in.Successful {
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE users SET
+				last_login_at = strftime('%Y-%m-%d %H:%M:%f', 'now'),
+				last_login_ip = ?,
+				last_login_user_agent = ?,
+				login_count = login_count + 1
+			WHERE id = ?
+		`, in.IPAddress, in.UserAgent, in.UserID.String()); err != nil {
+			return fmt.Errorf("record login snapshot: %w", err)
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO user_login_history (id, user_id, ip_address, user_agent, auth_provider, successful)
+		VALUES (?, ?, ?, ?, ?, ?)
+	`, uuid.New().String(), in.UserID.String(), in.IPAddress, in.UserAgent, in.AuthProvider, boolToInt(in.Successful)); err != nil {
+		return fmt.Errorf("record login history: %w", err)
+	}
+	return tx.Commit()
+}
+
+// ListLoginHistory returns the newest login attempts for one user.
+func (r *UserRepository) ListLoginHistory(ctx context.Context, userID uuid.UUID, limit int) ([]domain.UserLoginRecord, error) {
+	rows, err := r.conn.QueryContext(ctx, `
+		SELECT id, user_id, ip_address, user_agent, auth_provider, successful, created_at
+		FROM user_login_history
+		WHERE user_id = ?
+		ORDER BY created_at DESC, rowid DESC
+		LIMIT ?
+	`, userID.String(), limit)
+	if err != nil {
+		return nil, fmt.Errorf("list login history: %w", err)
+	}
+	defer rows.Close()
+
+	records := []domain.UserLoginRecord{}
+	for rows.Next() {
+		var rec domain.UserLoginRecord
+		var successful int
+		var userID sql.NullString
+		if err := rows.Scan(&rec.ID, &userID, &rec.IPAddress, &rec.UserAgent, &rec.AuthProvider, &successful, &rec.CreatedAt); err != nil {
+			return nil, fmt.Errorf("list login history: %w", err)
+		}
+		if userID.Valid && userID.String != "" {
+			if id, err := uuid.Parse(userID.String); err == nil {
+				rec.UserID = &id
+			}
+		}
+		rec.Successful = successful != 0
+		records = append(records, rec)
+	}
+	return records, rows.Err()
 }
 
 func (r *UserRepository) CountActiveAdmins(ctx context.Context) (int, error) {

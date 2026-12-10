@@ -123,6 +123,21 @@ func (h *Handler) ResetUserPassword(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
+// ListUserLoginHistory returns recent sign-in attempts for one user.
+// Registered under the admin-only /users group.
+func (h *Handler) ListUserLoginHistory(c *gin.Context) {
+	targetID, ok := parseUUIDParam(c, "id")
+	if !ok {
+		return
+	}
+	records, err := h.userService.LoginHistory(c.Request.Context(), targetID, parseIntQuery(c, "limit", 50))
+	if err != nil {
+		h.handleError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, records)
+}
+
 func actorID(c *gin.Context) uuid.UUID {
 	id, _ := uuid.Parse(c.GetString("user_id"))
 	return id

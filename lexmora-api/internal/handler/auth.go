@@ -20,6 +20,12 @@ type loginRequest struct {
 	Password string `json:"password" binding:"required"`
 }
 
+// loginInfo captures the client IP (Gin resolves X-Forwarded-For only from
+// trusted proxies — see TRUSTED_PROXIES in main) and the raw user-agent.
+func loginInfo(c *gin.Context) service.LoginInfo {
+	return service.LoginInfo{IPAddress: c.ClientIP(), UserAgent: c.Request.UserAgent()}
+}
+
 func (h *Handler) Login(c *gin.Context) {
 	var req loginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -36,7 +42,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	resp, err := h.authService.Login(c.Request.Context(), identifier, req.Password)
+	resp, err := h.authService.Login(c.Request.Context(), identifier, req.Password, loginInfo(c))
 	if err != nil {
 		h.handleError(c, err)
 		return
@@ -62,7 +68,7 @@ func (h *Handler) Register(c *gin.Context) {
 		FirstName: req.FirstName,
 		LastName:  req.LastName,
 		Password:  req.Password,
-	})
+	}, loginInfo(c))
 	if err != nil {
 		h.handleError(c, err)
 		return
@@ -156,7 +162,7 @@ func (h *Handler) OAuthCallback(c *gin.Context) {
 		fail()
 		return
 	}
-	resp, err := h.authService.LoginWithOAuth(c.Request.Context(), info)
+	resp, err := h.authService.LoginWithOAuth(c.Request.Context(), info, loginInfo(c))
 	if err != nil {
 		fail()
 		return

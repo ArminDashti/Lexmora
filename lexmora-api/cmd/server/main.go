@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -18,6 +19,17 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
+
+func splitTrustedProxies(raw string) []string {
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
 
 func main() {
 	cfg, err := config.Load()
@@ -75,6 +87,18 @@ func main() {
 	h := handler.New(authService, transformService, historyService, statsService, settingsService, instructionService, quizService, userService, oauthService, cfg.FrontendURL, cfg.PublicBaseURL, openRouter, openCodeGo)
 
 	router := gin.Default()
+	switch {
+	case strings.EqualFold(cfg.TrustedProxies, "none"):
+		// Never trust forwarding headers: ClientIP() is always the TCP peer.
+		if err := router.SetTrustedProxies(nil); err != nil {
+			log.Fatalf("trusted proxies: %v", err)
+		}
+	case cfg.TrustedProxies != "":
+		if err := router.SetTrustedProxies(splitTrustedProxies(cfg.TrustedProxies)); err != nil {
+			log.Fatalf("trusted proxies: %v", err)
+		}
+	}
+	// Empty TRUSTED_PROXIES keeps Gin's trust-all default (see config docs).
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     cfg.CorsOrigins,
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
@@ -118,6 +142,7 @@ func main() {
 			users.POST("", h.CreateUser)
 			users.PATCH("/:id", h.UpdateUser)
 			users.POST("/:id/password", h.ResetUserPassword)
+			users.GET("/:id/login-history", h.ListUserLoginHistory)
 		}
 
 		settings := api.Group("/settings")

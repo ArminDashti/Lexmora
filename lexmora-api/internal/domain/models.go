@@ -33,6 +33,22 @@ type User struct {
 	CreatedAt     time.Time  `json:"created_at"`
 	UpdatedAt     time.Time  `json:"updated_at"`
 	LastLoginAt   *time.Time `json:"last_login_at,omitempty"`
+	// Snapshot of the most recent successful sign-in.
+	LastLoginIP        string `json:"last_login_ip,omitempty"`
+	LastLoginUserAgent string `json:"last_login_user_agent,omitempty"`
+	LoginCount         int    `json:"login_count"`
+}
+
+// UserLoginRecord is one row of the login audit trail: a successful
+// sign-in or a failed password attempt against a known account.
+type UserLoginRecord struct {
+	ID           uuid.UUID  `json:"id"`
+	UserID       *uuid.UUID `json:"user_id,omitempty"`
+	IPAddress    string     `json:"ip_address"`
+	UserAgent    string     `json:"user_agent"`
+	AuthProvider string     `json:"auth_provider"`
+	Successful   bool       `json:"successful"`
+	CreatedAt    time.Time  `json:"created_at"`
 }
 
 func (u *User) DisplayName() string {

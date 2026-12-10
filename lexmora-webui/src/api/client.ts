@@ -161,6 +161,9 @@ export const api = {
       body: JSON.stringify({ password }),
     }),
 
+  listUserLoginHistory: (id: string, limit = 50) =>
+    request<UserLoginRecord[]>(`/users/${id}/login-history?limit=${limit}`),
+
   transform: (payload: Record<string, unknown>) =>
     request<TransformResult>('/transform', {
       method: 'POST',
@@ -433,6 +436,19 @@ export interface ManagedUser {
   created_at: string
   updated_at: string
   last_login_at?: string
+  last_login_ip?: string
+  last_login_user_agent?: string
+  login_count?: number
+}
+
+export interface UserLoginRecord {
+  id: string
+  user_id?: string
+  ip_address: string
+  user_agent: string
+  auth_provider: string
+  successful: boolean
+  created_at: string
 }
 
 export interface CreateUserPayload {

@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/ArminDashti/lexmora-api/internal/domain"
 	"github.com/ArminDashti/lexmora-api/internal/repository"
@@ -73,8 +75,54 @@ func (s *AuthService) EnsureAdminUser(ctx context.Context, seed AdminSeed) error
 	return err
 }
 
+// LoginInfo is client metadata captured by the handler (Gin resolves the
+// real client IP honoring trusted proxies) and stored with every sign-in.
+type LoginInfo struct {
+	IPAddress string
+	UserAgent string
+}
+
+const maxUserAgentLength = 512
+
+// normalizeLoginInfo validates the IP and bounds the user-agent so stored
+// audit rows stay predictable. An unparsable IP is dropped, not trusted.
+func normalizeLoginInfo(info LoginInfo) LoginInfo {
+	ip := strings.TrimSpace(info.IPAddress)
+	if parsed := net.ParseIP(ip); parsed != nil {
+		ip = parsed.String()
+	} else {
+		ip = ""
+	}
+	ua := strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, strings.TrimSpace(info.UserAgent))
+	if runes := []rune(ua); len(runes) > maxUserAgentLength {
+		ua = string(runes[:maxUserAgentLength])
+	}
+	return LoginInfo{IPAddress: ip, UserAgent: ua}
+}
+
+// recordLogin is best-effort: auditing must never block sign-in (mirrors the
+// previous TouchLastLogin behaviour). Pass a nil userID for unknown accounts.
+func (s *AuthService) recordLogin(ctx context.Context, userID *uuid.UUID, provider string, info LoginInfo, successful bool) {
+	if userID == nil {
+		return
+	}
+	info = normalizeLoginInfo(info)
+	_ = s.userRepo.RecordLogin(ctx, repository.LoginRecordInput{
+		UserID:       *userID,
+		IPAddress:    info.IPAddress,
+		UserAgent:    info.UserAgent,
+		AuthProvider: provider,
+		Successful:   successful,
+	})
+}
+
 // Login accepts an email address or a legacy username as the identifier.
-func (s *AuthService) Login(ctx context.Context, identifier, password string) (*domain.LoginResponse, error) {
+func (s *AuthService) Login(ctx context.Context, identifier, password string, info LoginInfo) (*domain.LoginResponse, error) {
 	identifier = strings.TrimSpace(identifier)
 	user, err := s.userRepo.GetByEmail(ctx, identifier)
 	if errors.Is(err, repository.ErrNotFound) {
@@ -89,16 +137,19 @@ func (s *AuthService) Login(ctx context.Context, identifier, password string) (*
 
 	if user.PasswordHash == "" {
 		// OAuth-only account: no password to compare against.
+		s.recordLogin(ctx, &user.ID, domain.AuthProviderPassword, info, false)
 		return nil, ErrInvalidCredentials
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
+		s.recordLogin(ctx, &user.ID, domain.AuthProviderPassword, info, false)
 		return nil, ErrInvalidCredentials
 	}
 	if !user.IsActive {
+		s.recordLogin(ctx, &user.ID, domain.AuthProviderPassword, info, false)
 		return nil, ErrAccountDisabled
 	}
 
-	return s.loginResponse(ctx, user)
+	return s.loginResponse(ctx, user, domain.AuthProviderPassword, info)
 }
 
 type RegisterParams struct {
@@ -109,7 +160,7 @@ type RegisterParams struct {
 }
 
 // Register creates a self-service email/password account and signs it in.
-func (s *AuthService) Register(ctx context.Context, p RegisterParams) (*domain.LoginResponse, error) {
+func (s *AuthService) Register(ctx context.Context, p RegisterParams, info LoginInfo) (*domain.LoginResponse, error) {
 	email, err := normalizeEmail(p.Email)
 	if err != nil {
 		return nil, err
@@ -150,7 +201,7 @@ func (s *AuthService) Register(ctx context.Context, p RegisterParams) (*domain.L
 		}
 		return nil, err
 	}
-	return s.loginResponse(ctx, user)
+	return s.loginResponse(ctx, user, domain.AuthProviderPassword, info)
 }
 
 // LoginWithOAuth signs in an existing account matched by verified email (or
@@ -158,7 +209,7 @@ func (s *AuthService) Register(ctx context.Context, p RegisterParams) (*domain.L
 // ponytail: one auth_provider/subject per user, so a second OAuth provider
 // signing in with the same verified email reuses the account; upgrade to an
 // identities table if per-provider linking is ever needed.
-func (s *AuthService) LoginWithOAuth(ctx context.Context, info *OAuthUserInfo) (*domain.LoginResponse, error) {
+func (s *AuthService) LoginWithOAuth(ctx context.Context, info *OAuthUserInfo, login LoginInfo) (*domain.LoginResponse, error) {
 	email, err := normalizeEmail(info.Email)
 	if err != nil {
 		return nil, err
@@ -172,6 +223,7 @@ func (s *AuthService) LoginWithOAuth(ctx context.Context, info *OAuthUserInfo) (
 	}
 	if err == nil {
 		if !user.IsActive {
+			s.recordLogin(ctx, &user.ID, info.Provider, login, false)
 			return nil, ErrAccountDisabled
 		}
 		if user.OAuthSubject == "" {
@@ -181,7 +233,7 @@ func (s *AuthService) LoginWithOAuth(ctx context.Context, info *OAuthUserInfo) (
 		} else if user.AuthProvider == domain.AuthProviderPassword && info.EmailVerified {
 			_ = s.userRepo.LinkOAuthIdentity(ctx, user.ID, info.Provider, info.Subject, true)
 		}
-		return s.loginResponse(ctx, user)
+		return s.loginResponse(ctx, user, info.Provider, login)
 	}
 
 	firstName, lastName := info.FirstName, info.LastName
@@ -206,12 +258,12 @@ func (s *AuthService) LoginWithOAuth(ctx context.Context, info *OAuthUserInfo) (
 		}
 		return nil, err
 	}
-	return s.loginResponse(ctx, user)
+	return s.loginResponse(ctx, user, info.Provider, login)
 }
 
-func (s *AuthService) loginResponse(ctx context.Context, user *domain.User) (*domain.LoginResponse, error) {
-	// Best effort: a failed touch must not block sign-in.
-	_ = s.userRepo.TouchLastLogin(ctx, user.ID)
+func (s *AuthService) loginResponse(ctx context.Context, user *domain.User, provider string, info LoginInfo) (*domain.LoginResponse, error) {
+	// Best effort: a failed audit write must not block sign-in.
+	s.recordLogin(ctx, &user.ID, provider, info, true)
 
 	token, err := s.createToken(user)
 	if err != nil {

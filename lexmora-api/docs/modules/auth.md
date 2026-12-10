@@ -13,6 +13,13 @@ Handles user login, JWT issuance/validation, and default user seeding on first b
 - `AuthService.ValidateToken` — parses and verifies JWT claims
 - `middleware.JWTAuth` — Gin middleware protecting `/api/v1/*` routes
 
+Every sign-in (password, register, OAuth) records the client IP (Gin
+`ClientIP()`, honoring `TRUSTED_PROXIES`) and user-agent: a snapshot on the
+user row (`last_login_ip`, `last_login_user_agent`, `login_count`) plus one
+row per attempt in `user_login_history` (migration 007), including failed
+password attempts against known accounts. Admins can read the trail via
+`GET /users/:id/login-history`.
+
 OAuth is configured via `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` and
 `MICROSOFT_CLIENT_ID`/`MICROSOFT_CLIENT_SECRET` (+ `MICROSOFT_TENANT`, default
 `common`); redirect URIs are `{PUBLIC_BASE_URL}/api/v1/auth/oauth/<provider>/callback`.

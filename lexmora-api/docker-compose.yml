@@ -27,6 +27,9 @@ services:
       MICROSOFT_TENANT: ${MICROSOFT_TENANT:-common}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       FRONTEND_URL: ${FRONTEND_URL:-}
+      # Comma-separated proxy IPs/CIDRs trusted for X-Forwarded-For, or "none".
+      # Empty = trust all (only safe behind HAProxy-only topology on t3).
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
     volumes:
       - lexmora-api-vol:/data
     networks:

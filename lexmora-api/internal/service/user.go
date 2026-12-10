@@ -195,6 +195,21 @@ func (s *UserService) ResetPassword(ctx context.Context, targetID uuid.UUID, pas
 	return s.userRepo.UpdatePassword(ctx, targetID, string(hash))
 }
 
+// LoginHistory returns the newest login attempts for one user (admin-only
+// route). The limit is clamped so a stray query cannot dump the whole table.
+func (s *UserService) LoginHistory(ctx context.Context, userID uuid.UUID, limit int) ([]domain.UserLoginRecord, error) {
+	if _, err := s.userRepo.GetByID(ctx, userID); err != nil {
+		return nil, err
+	}
+	if limit <= 0 {
+		limit = 50
+	}
+	if limit > 200 {
+		limit = 200
+	}
+	return s.userRepo.ListLoginHistory(ctx, userID, limit)
+}
+
 func normalizeEmail(email string) (string, error) {
 	email = strings.ToLower(strings.TrimSpace(email))
 	addr, err := mail.ParseAddress(email)

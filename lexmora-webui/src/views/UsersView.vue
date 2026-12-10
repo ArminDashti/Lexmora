@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { api, getUserId, type ManagedUser, type UserRole } from '../api/client'
+import { api, getUserId, type ManagedUser, type UserLoginRecord, type UserRole } from '../api/client'
 import Icon from '../components/Icon.vue'
 import { useI18n } from '../i18n'
 
@@ -13,6 +13,11 @@ const error = ref('')
 const search = ref('')
 const roleFilter = ref<'' | UserRole>('')
 const statusFilter = ref<'' | 'active' | 'inactive'>('')
+
+const historyUser = ref<ManagedUser | null>(null)
+const historyRecords = ref<UserLoginRecord[]>([])
+const historyLoading = ref(false)
+const historyError = ref('')
 
 const showForm = ref(false)
 const editing = ref<ManagedUser | null>(null)
@@ -79,6 +84,25 @@ function openEdit(user: ManagedUser) {
 function closeForm() {
   showForm.value = false
   editing.value = null
+}
+
+async function openLoginHistory(user: ManagedUser) {
+  historyUser.value = user
+  historyRecords.value = []
+  historyError.value = ''
+  historyLoading.value = true
+  try {
+    historyRecords.value = await api.listUserLoginHistory(user.id)
+  } catch (e) {
+    historyError.value = e instanceof Error ? e.message : t('users.actionFailed')
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+function closeLoginHistory() {
+  historyUser.value = null
+  historyRecords.value = []
 }
 
 function isSelf(user: ManagedUser) {
@@ -211,7 +235,7 @@ onMounted(load)
     <p v-if="error" class="text-sm text-red-400">{{ error }}</p>
 
     <div class="card overflow-x-auto p-0">
-      <table class="w-full min-w-[720px] text-sm">
+      <table class="w-full min-w-[860px] text-sm">
         <thead>
           <tr class="border-b border-surface-border text-left text-gray-400">
             <th class="px-4 py-3 font-medium">{{ t('users.colUser') }}</th>
@@ -274,12 +298,25 @@ onMounted(load)
               </span>
             </td>
             <td class="whitespace-nowrap px-4 py-3 text-gray-400">{{ formatDate(user.created_at) }}</td>
-            <td class="whitespace-nowrap px-4 py-3 text-gray-400">{{ formatDate(user.last_login_at) }}</td>
+            <td class="px-4 py-3 text-gray-400">
+              <span class="block whitespace-nowrap">{{ formatDate(user.last_login_at) }}</span>
+              <span v-if="user.last_login_ip" dir="ltr" class="block font-mono text-xs text-gray-500">{{ user.last_login_ip }}</span>
+              <span
+                v-if="user.last_login_user_agent"
+                :title="user.last_login_user_agent"
+                class="block max-w-[220px] truncate text-xs text-gray-500"
+              >
+                {{ user.last_login_user_agent }}
+              </span>
+            </td>
             <td class="px-4 py-3">
               <div class="flex items-center justify-end gap-2">
                 <button class="btn-ghost px-2.5 py-1.5 text-xs" @click="openEdit(user)">
                   <Icon name="edit" />
                   {{ t('users.editAction') }}
+                </button>
+                <button class="btn-ghost px-2.5 py-1.5 text-xs" @click="openLoginHistory(user)">
+                  {{ t('users.loginHistory') }}
                 </button>
                 <button
                   class="btn-ghost px-2.5 py-1.5 text-xs"
@@ -394,6 +431,56 @@ onMounted(load)
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <div
+      v-if="historyUser"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      @click.self="closeLoginHistory"
+    >
+      <div class="card max-h-[90vh] w-full max-w-2xl overflow-y-auto">
+        <div class="mb-4 flex items-start justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-semibold text-white">{{ t('users.loginHistory') }}</h3>
+            <p class="text-sm text-gray-400">
+              {{ fullName(historyUser) }}
+              <span v-if="historyUser.login_count != null" class="text-gray-500">
+                · {{ t('users.loginsCount', { count: historyUser.login_count }) }}
+              </span>
+            </p>
+          </div>
+          <button class="btn-ghost px-2.5 py-1.5 text-xs" @click="closeLoginHistory">
+            <Icon name="close" />
+            {{ t('users.cancel') }}
+          </button>
+        </div>
+
+        <p v-if="historyLoading" class="py-8 text-center text-gray-400">{{ t('common.loading') }}</p>
+        <p v-else-if="historyError" class="text-sm text-red-400">{{ historyError }}</p>
+        <p v-else-if="historyRecords.length === 0" class="py-8 text-center text-gray-400">
+          {{ t('users.noLogins') }}
+        </p>
+        <ul v-else class="divide-y divide-surface-border">
+          <li v-for="record in historyRecords" :key="record.id" class="py-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm text-white">{{ formatDate(record.created_at) }}</span>
+              <span dir="ltr" class="font-mono text-xs text-gray-300">{{ record.ip_address || '—' }}</span>
+              <span class="rounded-full bg-surface-border/60 px-2 py-0.5 text-xs text-gray-300">
+                {{ record.auth_provider }}
+              </span>
+              <span
+                class="rounded-full px-2 py-0.5 text-xs font-medium"
+                :class="record.successful ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'"
+              >
+                {{ record.successful ? t('users.successful') : t('users.failed') }}
+              </span>
+            </div>
+            <p v-if="record.user_agent" :title="record.user_agent" class="mt-1 truncate text-xs text-gray-500">
+              {{ record.user_agent }}
+            </p>
+          </li>
+        </ul>
       </div>
     </div>
   </div>

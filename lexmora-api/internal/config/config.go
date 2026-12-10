@@ -33,6 +33,12 @@ type Config struct {
 	// sign-in, e.g. https://lexmora.example.com/lexmora. Empty = derive from
 	// the incoming request.
 	FrontendURL string
+	// TrustedProxies lists proxy IPs/CIDRs whose X-Forwarded-For header Gin
+	// may trust when resolving the client IP stored at login. "none" trusts
+	// no proxy (always the TCP peer). Empty keeps Gin's default (trust all),
+	// which is only safe when the API is reachable solely through the proxy
+	// (the T3/HAProxy topology) — set it whenever the port is exposed directly.
+	TrustedProxies string
 }
 
 func Load() (*Config, error) {
@@ -56,6 +62,7 @@ func Load() (*Config, error) {
 		MicrosoftTenant:       getEnv("MICROSOFT_TENANT", "common"),
 		PublicBaseURL:         strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_BASE_URL")), "/"),
 		FrontendURL:           strings.TrimRight(strings.TrimSpace(os.Getenv("FRONTEND_URL")), "/"),
+		TrustedProxies:        strings.TrimSpace(os.Getenv("TRUSTED_PROXIES")),
 	}
 
 	if cfg.JWTSecret == "" {
