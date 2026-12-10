@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { api, type CreditsInfo, type OpenRouterModel } from '../api/client'
+import { api, clearAuth, isAdmin, type CreditsInfo, type OpenRouterModel } from '../api/client'
 import Icon from '../components/Icon.vue'
+import LanguageSelect from '../components/LanguageSelect.vue'
+import { useI18n } from '../i18n'
 import {
   ensureTransformNotificationPermission,
   isTransformFinishedNotifyEnabled,
   setTransformFinishedNotifyEnabled,
   transformNotificationSupported,
 } from '../utils/transformNotification'
+
+const { t } = useI18n()
 
 type ApiProvider = 'openrouter' | 'gemini' | 'opencode_go'
 
@@ -33,10 +37,43 @@ const saved = ref(false)
 const transformNotify = ref(isTransformFinishedNotifyEnabled())
 const transformNotifyHint = ref('')
 
+type SettingsSection = 'general' | 'api' | 'danger'
+
+const activeSection = ref<SettingsSection>('general')
+const settingsSections = computed(() => {
+  const sections = [
+    { id: 'general' as const, label: t('settings.generalTitle'), icon: 'settings' as const },
+    { id: 'api' as const, label: t('settings.apiTitle'), icon: 'key' as const },
+    { id: 'danger' as const, label: t('settings.dangerTitle'), icon: 'clear' as const },
+  ]
+  return isAdmin() ? sections : sections.filter((s) => s.id === 'general')
+})
+
+function sectionClass(id: SettingsSection) {
+  if (activeSection.value === id) {
+    return id === 'danger' ? 'bg-red-600/20 text-red-400' : 'bg-accent/20 text-accent'
+  }
+  return id === 'danger'
+    ? 'text-red-400/80 hover:bg-red-600/10 hover:text-red-400'
+    : 'text-gray-400 hover:bg-surface-border/50 hover:text-white'
+}
+
 const isOpenRouter = computed(() => apiProvider.value === 'openrouter')
 const isGemini = computed(() => apiProvider.value === 'gemini')
 const isOpenCodeGo = computed(() => apiProvider.value === 'opencode_go')
 const hasModelSearch = computed(() => isOpenRouter.value || isOpenCodeGo.value)
+const modelPlaceholder = computed(() =>
+  isGemini.value
+    ? DEFAULT_GEMINI_MODEL
+    : isOpenCodeGo.value
+      ? t('settings.searchOpenCodeGo')
+      : t('settings.searchOpenRouter'),
+)
+const selectedModelLabel = computed(() =>
+  hasModelSearch.value
+    ? modelName.value || t('settings.none')
+    : modelQuery.value || modelName.value || t('settings.none'),
+)
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -55,13 +92,17 @@ async function onTransformNotifyChange() {
   if (!transformNotify.value) return
   const permission = await ensureTransformNotificationPermission()
   if (permission === 'denied') {
-    transformNotifyHint.value = 'Notifications are blocked in the browser. Allow them in site settings.'
+    transformNotifyHint.value = t('settings.notifyBlocked')
   } else if (permission === 'unsupported') {
-    transformNotifyHint.value = 'This browser does not support notifications.'
+    transformNotifyHint.value = t('settings.notifyUnsupported')
   }
 }
 
 async function load() {
+  if (!isAdmin()) {
+    loading.value = false
+    return
+  }
   loading.value = true
   error.value = ''
   try {
@@ -84,7 +125,7 @@ async function load() {
       await searchModels('')
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load settings'
+    error.value = e instanceof Error ? e.message : t('settings.loadFailed')
   } finally {
     loading.value = false
   }
@@ -96,7 +137,7 @@ async function loadCredits() {
     credits.value = await api.getCredits()
   } catch (e) {
     credits.value = null
-    creditsError.value = e instanceof Error ? e.message : 'Failed to load credits'
+    creditsError.value = e instanceof Error ? e.message : t('settings.loadCreditsFailed')
   }
 }
 
@@ -171,27 +212,33 @@ async function save() {
     if (isOpenRouter.value) await loadCredits()
     if (isOpenCodeGo.value) await searchModels('')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Save failed'
+    error.value = e instanceof Error ? e.message : t('common.saveFailed')
   } finally {
     saving.value = false
   }
 }
 
+function logout() {
+  clearAuth()
+  window.location.href = '/login'
+}
+
 async function clearAll() {
-  if (!confirm('Delete ALL history records? This cannot be undone.')) return
+  if (!confirm(t('settings.confirmClearAll'))) return
   clearing.value = true
   error.value = ''
   try {
     await api.clearData()
-    alert('All history records have been deleted.')
+    alert(t('settings.clearedAll'))
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Clear failed'
+    error.value = e instanceof Error ? e.message : t('settings.clearFailed')
   } finally {
     clearing.value = false
   }
 }
 
 function onModelFocus() {
+  if (!hasModelSearch.value) return
   showModelResults.value = true
   // Input still shows the selected model: list every model instead of filtering by its id.
   if (modelQuery.value.trim() === modelName.value.trim()) searchModels('')
@@ -211,138 +258,153 @@ onUnmounted(() => {
 
 <template>
   <div class="space-y-6">
-    <div v-if="loading" class="text-gray-500">Loading...</div>
+    <div>
+      <h1 class="text-2xl font-semibold text-white">{{ t('settings.title') }}</h1>
+      <p class="mt-1 text-sm text-gray-400">{{ t('settings.subtitle') }}</p>
+    </div>
 
-    <div v-else class="card max-w-xl space-y-4">
-      <div>
-        <label class="mb-1 block text-sm text-gray-400">API provider</label>
-        <select v-model="apiProvider" class="select-field select-compact">
-          <option value="openrouter">OpenRouter</option>
-          <option value="gemini">Google Gemini</option>
-          <option value="opencode_go">OpenCode Go</option>
-        </select>
-      </div>
+    <div v-if="loading" class="text-sm text-gray-500">{{ t('common.loading') }}</div>
 
-      <template v-if="isOpenRouter">
+    <template v-else>
+      <p v-if="error" role="alert" class="text-sm text-red-400">{{ error }}</p>
+
+      <div class="flex flex-col gap-6 md:flex-row md:items-start">
+        <nav
+          :aria-label="t('settings.sectionsLabel')"
+          class="flex gap-1 overflow-x-auto md:sticky md:top-8 md:w-52 md:shrink-0 md:flex-col md:overflow-visible"
+        >
+          <button
+            v-for="section in settingsSections"
+            :key="section.id"
+            type="button"
+            class="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm transition"
+            :class="sectionClass(section.id)"
+            :aria-current="activeSection === section.id || undefined"
+            @click="activeSection = section.id"
+          >
+            <Icon :name="section.icon" />
+            {{ section.label }}
+          </button>
+          <button
+            type="button"
+            class="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-gray-400 transition hover:bg-surface-border/50 hover:text-white"
+            @click="logout"
+          >
+            <Icon name="logout" />
+            {{ t('nav.logout') }}
+          </button>
+        </nav>
+
+        <div class="min-w-0 flex-1 space-y-6">
+      <section v-show="activeSection === 'general'" class="card space-y-5">
         <div>
-          <label class="mb-1 block text-sm text-gray-400">OpenRouter API token</label>
-          <input v-model="apiKey" type="password" class="input-field" placeholder="sk-or-..." />
+          <h2 class="section-title">{{ t('settings.generalTitle') }}</h2>
+          <p class="section-desc">{{ t('settings.generalDesc') }}</p>
         </div>
 
-        <div class="relative">
-          <label class="mb-1 block text-sm text-gray-400">Model</label>
-          <input
-            v-model="modelQuery"
-            class="input-field"
-            placeholder="Search OpenRouter models..."
-            autocomplete="off"
-            @focus="onModelFocus"
-            @blur="onModelBlur"
-          />
-          <p class="mt-1 text-xs text-gray-500">
-            Selected: <span class="text-gray-300">{{ modelName || 'none' }}</span>
-          </p>
-          <div
-            v-if="showModelResults && (modelsLoading || modelResults.length)"
-            class="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-surface-border bg-surface shadow-lg"
-          >
-            <div v-if="modelsLoading" class="px-3 py-2 text-sm text-gray-500">Searching...</div>
-            <button
-              v-for="m in modelResults"
-              :key="m.id"
-              type="button"
-              class="block w-full px-3 py-2 text-left text-sm hover:bg-accent/20"
-              @mousedown.prevent="selectModel(m)"
-            >
-              <span class="text-white">{{ m.name }}</span>
-              <span class="mt-0.5 block text-xs text-gray-500">{{ m.id }}</span>
-            </button>
+        <div>
+          <span class="field-label">{{ t('language.label') }}</span>
+          <div class="[&_select]:w-full">
+            <LanguageSelect />
           </div>
         </div>
 
-        <div class="rounded-lg border border-surface-border bg-surface/50 p-3">
-          <h3 class="mb-2 text-sm font-medium text-gray-300">OpenRouter credits</h3>
-          <p v-if="creditsError" class="text-sm text-red-400">{{ creditsError }}</p>
-          <template v-else-if="credits">
-            <p v-if="credits.remaining != null" class="text-sm text-white">
-              Remaining: <span class="text-accent">{{ formatCredits(credits.remaining) }}</span>
-            </p>
-            <p v-if="credits.source === 'credits'" class="mt-1 text-xs text-gray-500">
-              Purchased {{ formatCredits(credits.total_credits) }} · Used
-              {{ formatCredits(credits.total_usage) }}
-            </p>
-            <p v-else class="mt-1 text-xs text-gray-500">
-              Key usage {{ formatCredits(credits.usage) }}
-              <span v-if="credits.limit_remaining != null">
-                · Key limit remaining {{ formatCredits(credits.limit_remaining) }}
-              </span>
-              <span v-else> · Account balance needs an OpenRouter management key</span>
-            </p>
-          </template>
-          <p v-else class="text-sm text-gray-500">Save an API token to see credits.</p>
+        <div v-if="transformNotificationSupported()" class="space-y-3 border-t border-surface-border pt-5">
+          <div>
+            <h3 class="text-sm font-medium text-gray-300">{{ t('settings.notificationsTitle') }}</h3>
+            <p class="section-desc">{{ t('settings.notifyDesc') }}</p>
+          </div>
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-300">
+            <input
+              v-model="transformNotify"
+              type="checkbox"
+              role="switch"
+              class="toggle-switch"
+              @change="onTransformNotifyChange"
+            />
+            <span>{{ t('settings.notifyLabel') }}</span>
+          </label>
+          <p v-if="transformNotifyHint" class="text-xs text-amber-400">{{ transformNotifyHint }}</p>
         </div>
-      </template>
+      </section>
 
-      <template v-else-if="isGemini">
+      <form v-show="activeSection === 'api'" class="card space-y-5" @submit.prevent="save">
         <div>
-          <label class="mb-1 block text-sm text-gray-400">Gemini API key</label>
+          <h2 class="section-title">{{ t('settings.apiTitle') }}</h2>
+          <p class="section-desc">{{ t('settings.apiDesc') }}</p>
+        </div>
+
+        <div>
+          <label class="field-label" for="settings-provider">{{ t('settings.provider') }}</label>
+          <select id="settings-provider" v-model="apiProvider" class="select-field">
+            <option value="openrouter">OpenRouter</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="opencode_go">OpenCode Go</option>
+          </select>
+        </div>
+
+        <div v-if="isOpenRouter">
+          <label class="field-label" for="settings-api-key">{{ t('settings.openrouterToken') }}</label>
           <input
+            id="settings-api-key"
+            v-model="apiKey"
+            type="password"
+            class="input-field"
+            placeholder="sk-or-..."
+            autocomplete="off"
+          />
+        </div>
+        <div v-else-if="isGemini">
+          <label class="field-label" for="settings-api-key">{{ t('settings.geminiKey') }}</label>
+          <input
+            id="settings-api-key"
             v-model="geminiApiKey"
             type="password"
             class="input-field"
             placeholder="AIza..."
-          />
-        </div>
-
-        <div>
-          <label class="mb-1 block text-sm text-gray-400">Model</label>
-          <input
-            v-model="modelQuery"
-            class="input-field"
-            :placeholder="DEFAULT_GEMINI_MODEL"
             autocomplete="off"
           />
-          <p class="mt-1 text-xs text-gray-500">
-            Selected: <span class="text-gray-300">{{ modelQuery || modelName || 'none' }}</span>
-          </p>
         </div>
-      </template>
-
-      <template v-else-if="isOpenCodeGo">
-        <div>
-          <label class="mb-1 block text-sm text-gray-400">OpenCode Go API key</label>
+        <div v-else-if="isOpenCodeGo">
+          <label class="field-label" for="settings-api-key">{{ t('settings.openCodeGoKey') }}</label>
           <input
+            id="settings-api-key"
             v-model="openCodeGoApiKey"
             type="password"
             class="input-field"
             placeholder="oc_sk_..."
+            autocomplete="off"
           />
         </div>
 
         <div class="relative">
-          <label class="mb-1 block text-sm text-gray-400">Model</label>
+          <label class="field-label" for="settings-model">{{ t('settings.model') }}</label>
           <input
+            id="settings-model"
             v-model="modelQuery"
             class="input-field"
-            placeholder="Search OpenCode Go models..."
+            :placeholder="modelPlaceholder"
             autocomplete="off"
             @focus="onModelFocus"
             @blur="onModelBlur"
           />
-          <p class="mt-1 text-xs text-gray-500">
-            Selected: <span class="text-gray-300">{{ modelName || 'none' }}</span>
+          <p class="field-hint">
+            {{ t('settings.selected') }}
+            <span class="text-gray-300">{{ selectedModelLabel }}</span>
           </p>
-          <p class="mt-1 text-xs text-gray-500">Save the API key to load the model list.</p>
+          <p v-if="isOpenCodeGo" class="field-hint">{{ t('settings.saveKeyForModels') }}</p>
           <div
-            v-if="showModelResults && (modelsLoading || modelResults.length)"
+            v-if="hasModelSearch && showModelResults && (modelsLoading || modelResults.length)"
             class="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-surface-border bg-surface shadow-lg"
           >
-            <div v-if="modelsLoading" class="px-3 py-2 text-sm text-gray-500">Searching...</div>
+            <div v-if="modelsLoading" class="px-3 py-2 text-sm text-gray-500">
+              {{ t('settings.searching') }}
+            </div>
             <button
               v-for="m in modelResults"
               :key="m.id"
               type="button"
-              class="block w-full px-3 py-2 text-left text-sm hover:bg-accent/20"
+              class="block w-full px-3 py-2 text-start text-sm hover:bg-accent/20"
               @mousedown.prevent="selectModel(m)"
             >
               <span class="text-white">{{ m.name }}</span>
@@ -350,52 +412,63 @@ onUnmounted(() => {
             </button>
           </div>
         </div>
-      </template>
 
-      <div
-        v-if="transformNotificationSupported()"
-        class="rounded-lg border border-surface-border bg-surface/50 p-3"
-      >
-        <h3 class="mb-2 text-sm font-medium text-gray-300">Notifications</h3>
-        <label class="flex cursor-pointer items-start gap-2 text-sm text-gray-300">
-          <input
-            v-model="transformNotify"
-            type="checkbox"
-            role="switch"
-            class="toggle-switch"
-            @change="onTransformNotifyChange"
-          />
-          <span>
-            Notify when a transform finishes
-            <span class="mt-0.5 block text-xs text-gray-500">
-              Uses the system notification when the API returns a result (helpful if you switch tabs
-              while waiting).
-            </span>
-          </span>
-        </label>
-        <p v-if="transformNotifyHint" class="mt-2 text-xs text-amber-400">{{ transformNotifyHint }}</p>
+        <div v-if="isOpenRouter" class="space-y-2 border-t border-surface-border pt-4">
+          <h3 class="text-sm font-medium text-gray-300">{{ t('settings.creditsTitle') }}</h3>
+          <p v-if="creditsError" class="text-sm text-red-400">{{ creditsError }}</p>
+          <template v-else-if="credits">
+            <p v-if="credits.remaining != null" class="text-sm text-white">
+              {{ t('settings.creditsRemaining') }}
+              <span class="text-accent">{{ formatCredits(credits.remaining) }}</span>
+            </p>
+            <p v-if="credits.source === 'credits'" class="text-xs text-gray-500">
+              {{
+                t('settings.creditsPurchasedUsed', {
+                  total: formatCredits(credits.total_credits),
+                  used: formatCredits(credits.total_usage),
+                })
+              }}
+            </p>
+            <p v-else class="text-xs text-gray-500">
+              {{ t('settings.keyUsage', { used: formatCredits(credits.usage) }) }}
+              <span v-if="credits.limit_remaining != null">
+                {{
+                  t('settings.keyLimitRemaining', {
+                    remaining: formatCredits(credits.limit_remaining),
+                  })
+                }}
+              </span>
+              <span v-else>{{ t('settings.keyBalanceHint') }}</span>
+            </p>
+          </template>
+          <p v-else class="text-sm text-gray-500">{{ t('settings.saveTokenForCredits') }}</p>
+        </div>
+
+        <div class="flex items-center gap-4 border-t border-surface-border pt-5">
+          <button type="submit" class="btn-primary" :disabled="saving">
+            <Icon name="save" />
+            {{ saving ? t('common.saving') : t('settings.saveSettings') }}
+          </button>
+          <span v-if="saved" role="status" class="text-sm text-green-400">{{
+            t('common.saved')
+          }}</span>
+        </div>
+      </form>
+
+      <section v-show="activeSection === 'danger'" class="card space-y-3 border-red-900/50">
+        <div>
+          <h2 class="text-base font-medium text-red-400">{{ t('settings.dangerTitle') }}</h2>
+          <p class="section-desc">{{ t('settings.dangerDesc') }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="btn-danger" :disabled="clearing" @click="clearAll">
+            <Icon name="clear" />
+            {{ clearing ? t('settings.clearing') : t('settings.clearAll') }}
+          </button>
+        </div>
+      </section>
+        </div>
       </div>
-
-      <div class="flex items-center gap-4">
-        <button class="btn-primary" :disabled="saving" @click="save">
-          <Icon name="save" />
-          {{ saving ? 'Saving...' : 'Save settings' }}
-        </button>
-        <span v-if="saved" class="text-sm text-green-400">Saved</span>
-      </div>
-
-      <p v-if="error" class="text-sm text-red-400">{{ error }}</p>
-    </div>
-
-    <div class="card max-w-xl border-red-900/50">
-      <h3 class="mb-2 font-medium text-red-400">Danger zone</h3>
-      <p class="mb-4 text-sm text-gray-400">
-        Remove all rows from the history table. Instructions and settings are kept.
-      </p>
-      <button class="btn-danger" :disabled="clearing" @click="clearAll">
-        <Icon name="clear" />
-        {{ clearing ? 'Clearing...' : 'Clear all history' }}
-      </button>
-    </div>
+    </template>
   </div>
 </template>

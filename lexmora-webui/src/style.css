@@ -10,7 +10,7 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 font-medium text-white transition hover:bg-accent-muted disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 font-semibold text-stone-950 transition hover:bg-accent-muted disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-danger {
@@ -73,6 +73,22 @@
 
   .card {
     @apply rounded-xl border border-surface-border bg-surface-raised p-6 shadow-lg;
+  }
+
+  .field-label {
+    @apply mb-1 block text-sm text-gray-400;
+  }
+
+  .field-hint {
+    @apply mt-1 text-xs text-gray-500;
+  }
+
+  .section-title {
+    @apply text-base font-medium text-white;
+  }
+
+  .section-desc {
+    @apply mt-1 text-sm text-gray-400;
   }
 
   .table-cell-truncate {
@@ -145,13 +161,5 @@
 
   .markdown-preview hr {
     @apply my-4 border-surface-border;
-  }
-
-  .site-footer {
-    @apply flex shrink-0 items-center gap-3 border-t border-surface-border px-5 py-2;
-  }
-
-  .site-footer-github {
-    @apply inline-flex min-h-10 min-w-10 items-center justify-center text-gray-200 transition hover:text-accent;
   }
 }

@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { api, type HistoryRecord } from '../api/client'
+import { api, isAdmin, type HistoryRecord } from '../api/client'
 import HistoryModal from '../components/HistoryModal.vue'
+import type { FeedbackState } from '../components/HistoryFeedback.vue'
 import Icon from '../components/Icon.vue'
-import { HISTORY_TYPE_OPTIONS } from '../constants/historyTypes'
+import { HISTORY_TYPE_VALUES } from '../constants/historyTypes'
 import { formatLocalDateTime } from '../utils/datetime'
+import { useI18n } from '../i18n'
+
+const { t } = useI18n()
 
 const PAGE_SIZE = 50
 
@@ -27,12 +31,17 @@ const deleting = ref(false)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
 
+const showModelColumn = isAdmin()
+const tableColspan = computed(
+  () => 7 + (showResultColumn.value ? 1 : 0) + (showModelColumn ? 1 : 0)
+)
+
 const typeFilterLabel = computed(() => {
-  if (!typeFilters.value.length) return 'All types'
+  if (!typeFilters.value.length) return t('history.allTypes')
   if (typeFilters.value.length === 1) {
-    return HISTORY_TYPE_OPTIONS.find((t) => t.value === typeFilters.value[0])?.label ?? '1 type'
+    return t(`historyType.${typeFilters.value[0]}`)
   }
-  return `${typeFilters.value.length} types`
+  return t('history.typesCount', { count: typeFilters.value.length })
 })
 
 const showFilterFields = computed(
@@ -54,6 +63,16 @@ function displayDate(item: HistoryRecord) {
   return formatLocalDateTime(item.created_at, item.formatted_date)
 }
 
+function onFeedbackChanged(state: FeedbackState) {
+  if (!selected.value) return
+  const apply = (item: HistoryRecord) => {
+    item.my_reaction = state.myReaction
+  }
+  apply(selected.value)
+  const row = items.value.find((i) => i.id === selected.value?.id)
+  if (row && row !== selected.value) apply(row)
+}
+
 async function load(resetPage = false) {
   if (resetPage) page.value = 1
   loading.value = true
@@ -73,7 +92,7 @@ async function load(resetPage = false) {
     const visible = new Set(items.value.map((i) => i.id))
     checkedIds.value = new Set([...checkedIds.value].filter((id) => visible.has(id)))
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to load history'
+    error.value = e instanceof Error ? e.message : t('history.loadFailed')
   } finally {
     loading.value = false
   }
@@ -128,7 +147,7 @@ function toggleSelectAll(event: Event) {
 
 async function remove(id: string, event: Event) {
   event.stopPropagation()
-  if (!confirm('Delete this history entry?')) return
+  if (!confirm(t('history.confirmDeleteEntry'))) return
   try {
     await api.deleteHistory(id)
     await load()
@@ -137,14 +156,14 @@ async function remove(id: string, event: Event) {
     checkedIds.value = next
     if (selected.value?.id === id) selected.value = null
   } catch (e) {
-    alert(e instanceof Error ? e.message : 'Delete failed')
+    alert(e instanceof Error ? e.message : t('history.deleteFailed'))
   }
 }
 
 async function removeChecked() {
   if (!checkedIds.value.size) return
   const count = checkedIds.value.size
-  if (!confirm(`Delete ${count} selected histor${count === 1 ? 'y entry' : 'y entries'}?`)) return
+  if (!confirm(t('history.confirmDeleteMany', { count }))) return
 
   deleting.value = true
   error.value = ''
@@ -157,7 +176,7 @@ async function removeChecked() {
   if (selected.value && deleted.has(selected.value.id)) selected.value = null
 
   if (failed) {
-    error.value = `Failed to delete ${failed} of ${ids.length} entries`
+    error.value = t('history.deletePartialFailed', { failed, total: ids.length })
   }
   deleting.value = false
   await load()
@@ -197,77 +216,91 @@ onUnmounted(() => {
 
     <div class="card flex flex-wrap items-end gap-3">
       <template v-if="showFilterFields">
-        <div ref="typeMenuRoot" class="relative w-full max-w-[16rem]">
-          <label class="mb-1 block text-sm text-gray-400">Type</label>
-          <button
-            type="button"
-            class="select-field select-compact flex w-full items-center justify-between text-left"
-            @click="typeMenuOpen = !typeMenuOpen"
-          >
-            <span class="truncate">{{ typeFilterLabel }}</span>
-            <span class="text-gray-500">▾</span>
-          </button>
-          <div
-            v-if="typeMenuOpen"
-            class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-surface-border bg-surface-raised p-2 shadow-lg"
-          >
+        <div class="flex min-w-0 flex-1 flex-nowrap items-end gap-3">
+          <div ref="typeMenuRoot" class="relative min-w-0 flex-[1.4]">
+            <label class="mb-1 block text-sm text-gray-400">{{ t('history.type') }}</label>
             <button
               type="button"
-              class="mb-1 w-full rounded px-2 py-1.5 text-left text-sm text-gray-400 hover:bg-surface hover:text-white"
-              @click="clearTypes"
+              class="select-field flex h-10 w-full items-center justify-between text-start text-sm"
+              @click="typeMenuOpen = !typeMenuOpen"
             >
-              All types
+              <span class="truncate">{{ typeFilterLabel }}</span>
+              <span class="text-gray-500">▾</span>
             </button>
-            <label
-              v-for="t in HISTORY_TYPE_OPTIONS"
-              :key="t.value"
-              class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-200 hover:bg-surface"
+            <div
+              v-if="typeMenuOpen"
+              class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-surface-border bg-surface-raised p-2 shadow-lg"
             >
-              <input
-                type="checkbox"
-                role="switch"
-                class="toggle-switch"
-                :checked="typeFilters.includes(t.value)"
-                @change="toggleType(t.value)"
-              />
-              {{ t.label }}
-            </label>
+              <button
+                type="button"
+                class="mb-1 w-full rounded px-2 py-1.5 text-start text-sm text-gray-400 hover:bg-surface hover:text-white"
+                @click="clearTypes"
+              >
+                {{ t('history.allTypes') }}
+              </button>
+              <label
+                v-for="typeValue in HISTORY_TYPE_VALUES"
+                :key="typeValue"
+                class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-200 hover:bg-surface"
+              >
+                <input
+                  type="checkbox"
+                  role="switch"
+                  class="toggle-switch"
+                  :checked="typeFilters.includes(typeValue)"
+                  @change="toggleType(typeValue)"
+                />
+                {{ t(`historyType.${typeValue}`) }}
+              </label>
+            </div>
           </div>
+          <div class="min-w-0 flex-1">
+            <label class="mb-1 block text-sm text-gray-400">{{ t('history.from') }}</label>
+            <input
+              v-model="fromDate"
+              type="date"
+              class="input-field h-10 min-w-0 text-sm"
+              @change="load(true)"
+            />
+          </div>
+          <div class="min-w-0 flex-1">
+            <label class="mb-1 block text-sm text-gray-400">{{ t('history.to') }}</label>
+            <input
+              v-model="toDate"
+              type="date"
+              class="input-field h-10 min-w-0 text-sm"
+              @change="load(true)"
+            />
+          </div>
+          <button
+            v-if="fromDate || toDate || typeFilters.length"
+            type="button"
+            class="inline-flex h-10 shrink-0 items-center gap-2 text-sm text-gray-400 hover:text-white"
+            @click="clearFilters"
+          >
+            <Icon name="clear" />
+            {{ t('history.clearFilters') }}
+          </button>
         </div>
-        <div class="w-full max-w-[11rem]">
-          <label class="mb-1 block text-sm text-gray-400">From</label>
-          <input v-model="fromDate" type="date" class="input-field" @change="load(true)" />
-        </div>
-        <div class="w-full max-w-[11rem]">
-          <label class="mb-1 block text-sm text-gray-400">To</label>
-          <input v-model="toDate" type="date" class="input-field" @change="load(true)" />
-        </div>
-        <button
-          v-if="fromDate || toDate || typeFilters.length"
-          type="button"
-          class="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white"
-          @click="clearFilters"
-        >
-          <Icon name="clear" />
-          Clear filters
-        </button>
       </template>
       <button
         type="button"
-        class="btn-ghost text-sm"
+        class="btn-ghost h-10 shrink-0 text-sm"
         @click="showResultColumn = !showResultColumn"
       >
         <Icon name="filter" />
-        {{ showResultColumn ? 'Hide result' : 'Show result' }}
+        {{
+          showResultColumn ? t('history.hideResult') : t('history.showResult')
+        }}
       </button>
       <button
         type="button"
-        class="btn-danger ml-auto"
+        class="btn-danger ms-auto h-10 shrink-0"
         :disabled="!someChecked || deleting"
         @click="removeChecked"
       >
         <Icon name="delete" />
-        {{ deleting ? 'Deleting...' : 'Delete' }}
+        {{ deleting ? t('common.deleting') : t('common.delete') }}
       </button>
     </div>
 
@@ -287,31 +320,36 @@ onUnmounted(() => {
                 />
               </th>
               <th class="cursor-pointer px-4 py-3 hover:text-white" @click="toggleSort('type')">
-                Type {{ sortIcon('type') }}
+                {{ t('common.type') }} {{ sortIcon('type') }}
               </th>
               <th class="cursor-pointer px-4 py-3 hover:text-white" @click="toggleSort('mode')">
-                Mode {{ sortIcon('mode') }}
+                {{ t('transform.mode') }} {{ sortIcon('mode') }}
               </th>
-              <th class="px-4 py-3">Input</th>
-              <th v-if="showResultColumn" class="px-4 py-3">Result</th>
-              <th class="cursor-pointer px-4 py-3 hover:text-white" @click="toggleSort('model')">
-                Model {{ sortIcon('model') }}
+              <th class="px-4 py-3">{{ t('common.input') }}</th>
+              <th v-if="showResultColumn" class="px-4 py-3">{{ t('common.result') }}</th>
+              <th
+                v-if="showModelColumn"
+                class="cursor-pointer px-4 py-3 hover:text-white"
+                @click="toggleSort('model')"
+              >
+                {{ t('common.model') }} {{ sortIcon('model') }}
               </th>
               <th class="cursor-pointer px-4 py-3 hover:text-white" @click="toggleSort('datetime')">
-                DateTime {{ sortIcon('datetime') }}
+                {{ t('history.datetime') }} {{ sortIcon('datetime') }}
               </th>
+              <th class="px-4 py-3">{{ t('feedback.title') }}</th>
               <th class="px-4 py-3"></th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="showResultColumn ? 8 : 7" class="px-4 py-8 text-center text-gray-500">
-                Loading...
+              <td :colspan="tableColspan" class="px-4 py-8 text-center text-gray-500">
+                {{ t('common.loading') }}
               </td>
             </tr>
             <tr v-else-if="items.length === 0">
-              <td :colspan="showResultColumn ? 8 : 7" class="px-4 py-8 text-center text-gray-500">
-                No history yet
+              <td :colspan="tableColspan" class="px-4 py-8 text-center text-gray-500">
+                {{ t('history.noHistory') }}
               </td>
             </tr>
             <tr
@@ -344,14 +382,24 @@ onUnmounted(() => {
                   item.result_text
                 }}</span>
               </td>
-              <td class="px-4 py-3">
+              <td v-if="showModelColumn" class="px-4 py-3">
                 <span class="table-cell-truncate block">{{ item.model }}</span>
               </td>
               <td class="px-4 py-3 whitespace-nowrap">{{ displayDate(item) }}</td>
               <td class="px-4 py-3">
+                <span class="inline-flex items-center gap-2 whitespace-nowrap text-gray-400">
+                  <span class="inline-flex items-center" :class="{ 'text-accent': item.my_reaction === 1 }">
+                    <Icon name="like" />
+                  </span>
+                  <span class="inline-flex items-center" :class="{ 'text-red-400': item.my_reaction === -1 }">
+                    <Icon name="dislike" />
+                  </span>
+                </span>
+              </td>
+              <td class="px-4 py-3">
                 <button
                   class="inline-flex items-center text-red-400 hover:text-red-300"
-                  title="Delete"
+                  :title="t('common.delete')"
                   @click="remove(item.id, $event)"
                 >
                   <Icon name="delete" />
@@ -368,7 +416,7 @@ onUnmounted(() => {
       class="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-400"
     >
       <span>
-        Page {{ page }} of {{ totalPages }} · {{ total }} entries
+        {{ t('history.pageInfo', { page, totalPages, total }) }}
       </span>
       <div class="flex gap-2">
         <button
@@ -378,7 +426,7 @@ onUnmounted(() => {
           @click="goToPage(page - 1)"
         >
           <Icon name="prev" />
-          Previous
+          {{ t('history.previous') }}
         </button>
         <button
           type="button"
@@ -386,12 +434,17 @@ onUnmounted(() => {
           :disabled="page >= totalPages || loading"
           @click="goToPage(page + 1)"
         >
-          Next
+          {{ t('history.next') }}
           <Icon name="next" />
         </button>
       </div>
     </div>
 
-    <HistoryModal v-if="selected" :item="selected" @close="selected = null" />
+    <HistoryModal
+      v-if="selected"
+      :item="selected"
+      @close="selected = null"
+      @feedback-changed="onFeedbackChanged"
+    />
   </div>
 </template>
