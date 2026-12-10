@@ -25,7 +25,7 @@ const dir = computed(() => {
 
 <template>
   <div
-    class="markdown-preview rounded-lg border border-surface-border bg-surface p-4 text-gray-100"
+    class="markdown-preview rounded-lg border border-surface-border bg-surface p-4 text-neutral-100"
     :class="props.class"
     :dir="dir"
     v-html="html"

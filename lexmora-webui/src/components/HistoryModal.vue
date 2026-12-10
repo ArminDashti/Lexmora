@@ -23,41 +23,41 @@ const localDate = computed(() =>
       <div class="mb-4 flex items-start justify-between">
         <div>
           <h3 class="text-lg font-semibold text-white">{{ t('modal.details') }}</h3>
-          <p class="text-sm text-gray-400">{{ localDate }}</p>
+          <p class="text-sm text-neutral-400">{{ localDate }}</p>
         </div>
-        <button class="inline-flex text-gray-400 hover:text-white" @click="$emit('close')">
+        <button class="inline-flex text-neutral-400 hover:text-white" @click="$emit('close')">
           <Icon name="close" />
         </button>
       </div>
 
       <dl class="space-y-4 text-sm">
         <div>
-          <dt class="text-gray-500">{{ t('common.type') }}</dt>
+          <dt class="text-neutral-500">{{ t('common.type') }}</dt>
           <dd class="text-white">{{ item.type_display }}</dd>
         </div>
         <div>
-          <dt class="text-gray-500">Mode</dt>
+          <dt class="text-neutral-500">Mode</dt>
           <dd class="text-white">{{ item.mode || '—' }}</dd>
         </div>
         <div v-if="isAdmin()">
-          <dt class="text-gray-500">{{ t('common.model') }}</dt>
+          <dt class="text-neutral-500">{{ t('common.model') }}</dt>
           <dd class="text-white">{{ item.model }}</dd>
         </div>
         <div v-if="isAdmin()">
-          <dt class="text-gray-500">{{ t('modal.instruction') }}</dt>
+          <dt class="text-neutral-500">{{ t('modal.instruction') }}</dt>
           <dd class="text-white">{{ item.instruction_key }}</dd>
         </div>
         <div>
-          <dt class="text-gray-500">{{ t('common.input') }}</dt>
+          <dt class="text-neutral-500">{{ t('common.input') }}</dt>
           <dd
-            class="whitespace-pre-wrap rounded-lg border border-surface-border bg-surface p-3 text-gray-100"
+            class="whitespace-pre-wrap rounded-lg border border-surface-border bg-surface p-3 text-neutral-100"
             :dir="textDir(item.input_text)"
           >
             {{ item.input_text }}
           </dd>
         </div>
         <div>
-          <dt class="text-gray-500">{{ t('common.result') }}</dt>
+          <dt class="text-neutral-500">{{ t('common.result') }}</dt>
           <dd>
             <MarkdownPreview :content="item.result_text" />
           </dd>

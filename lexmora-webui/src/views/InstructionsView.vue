@@ -76,7 +76,7 @@ watch(instructionKey, load, { immediate: true })
 <template>
   <div class="space-y-6">
     <div v-if="!hasContext" class="card space-y-3">
-      <p class="text-gray-300">
+      <p class="text-neutral-300">
         {{ t('instructions.intro') }}
       </p>
       <RouterLink to="/transform" class="btn-ghost inline-block text-sm">{{
@@ -92,7 +92,7 @@ watch(instructionKey, load, { immediate: true })
         }}</RouterLink>
       </div>
 
-      <div v-if="loading" class="text-sm text-gray-500">{{ t('common.loading') }}</div>
+      <div v-if="loading" class="text-sm text-neutral-500">{{ t('common.loading') }}</div>
 
       <template v-else>
         <textarea
@@ -107,7 +107,7 @@ watch(instructionKey, load, { immediate: true })
             <Icon name="save" />
             {{ saving ? t('common.saving') : t('instructions.save') }}
           </button>
-          <span v-if="saved" class="text-sm text-green-400">{{ t('common.saved') }}</span>
+          <span v-if="saved" class="text-sm text-neutral-100">{{ t('common.saved') }}</span>
           <span v-if="error" class="text-sm text-red-400">{{ error }}</span>
         </div>
       </template>

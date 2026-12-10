@@ -34,12 +34,12 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6">
-    <div v-if="loading" class="text-gray-500">{{ t('common.loading') }}</div>
+    <div v-if="loading" class="text-neutral-500">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="text-red-400">{{ error }}</div>
 
     <div v-else-if="stats" class="card overflow-x-auto p-0">
       <table class="w-full text-start text-sm">
-        <thead class="border-b border-surface-border bg-surface text-gray-400">
+        <thead class="border-b border-surface-border bg-surface text-neutral-400">
           <tr>
             <th class="px-4 py-3">{{ t('stats.period') }}</th>
             <th v-for="cat in categories" :key="cat" class="px-4 py-3">
@@ -51,7 +51,7 @@ onMounted(async () => {
         <tbody>
           <tr v-for="period in periods" :key="period" class="border-b border-surface-border">
             <td class="px-4 py-3 font-medium text-white">{{ t(`stats.period.${period}`) }}</td>
-            <td v-for="cat in categories" :key="cat" class="px-4 py-3 text-gray-300">
+            <td v-for="cat in categories" :key="cat" class="px-4 py-3 text-neutral-300">
               {{ stats[period][cat] }}
             </td>
             <td class="px-4 py-3 font-semibold text-accent">{{ stats[period].total }}</td>

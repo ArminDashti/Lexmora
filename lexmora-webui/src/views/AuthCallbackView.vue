@@ -28,6 +28,6 @@ onMounted(() => {
 
 <template>
   <div class="flex min-h-screen items-center justify-center bg-surface px-4">
-    <p class="text-sm text-gray-400">{{ t('authCallback.signingIn') }}</p>
+    <p class="text-sm text-neutral-400">{{ t('authCallback.signingIn') }}</p>
   </div>
 </template>

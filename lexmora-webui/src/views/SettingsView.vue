@@ -55,7 +55,7 @@ function sectionClass(id: SettingsSection) {
   }
   return id === 'danger'
     ? 'text-red-400/80 hover:bg-red-600/10 hover:text-red-400'
-    : 'text-gray-400 hover:bg-surface-border/50 hover:text-white'
+    : 'text-neutral-400 hover:bg-surface-border/50 hover:text-white'
 }
 
 const isOpenRouter = computed(() => apiProvider.value === 'openrouter')
@@ -260,10 +260,10 @@ onUnmounted(() => {
   <div class="space-y-6">
     <div>
       <h1 class="text-2xl font-semibold text-white">{{ t('settings.title') }}</h1>
-      <p class="mt-1 text-sm text-gray-400">{{ t('settings.subtitle') }}</p>
+      <p class="mt-1 text-sm text-neutral-400">{{ t('settings.subtitle') }}</p>
     </div>
 
-    <div v-if="loading" class="text-sm text-gray-500">{{ t('common.loading') }}</div>
+    <div v-if="loading" class="text-sm text-neutral-500">{{ t('common.loading') }}</div>
 
     <template v-else>
       <p v-if="error" role="alert" class="text-sm text-red-400">{{ error }}</p>
@@ -287,7 +287,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-gray-400 transition hover:bg-surface-border/50 hover:text-white"
+            class="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-neutral-400 transition hover:bg-surface-border/50 hover:text-white"
             @click="logout"
           >
             <Icon name="logout" />
@@ -311,10 +311,10 @@ onUnmounted(() => {
 
         <div v-if="transformNotificationSupported()" class="space-y-3 border-t border-surface-border pt-5">
           <div>
-            <h3 class="text-sm font-medium text-gray-300">{{ t('settings.notificationsTitle') }}</h3>
+            <h3 class="text-sm font-medium text-neutral-300">{{ t('settings.notificationsTitle') }}</h3>
             <p class="section-desc">{{ t('settings.notifyDesc') }}</p>
           </div>
-          <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-300">
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-neutral-300">
             <input
               v-model="transformNotify"
               type="checkbox"
@@ -324,7 +324,7 @@ onUnmounted(() => {
             />
             <span>{{ t('settings.notifyLabel') }}</span>
           </label>
-          <p v-if="transformNotifyHint" class="text-xs text-amber-400">{{ transformNotifyHint }}</p>
+          <p v-if="transformNotifyHint" class="text-xs text-neutral-100">{{ transformNotifyHint }}</p>
         </div>
       </section>
 
@@ -390,14 +390,14 @@ onUnmounted(() => {
           />
           <p class="field-hint">
             {{ t('settings.selected') }}
-            <span class="text-gray-300">{{ selectedModelLabel }}</span>
+            <span class="text-neutral-300">{{ selectedModelLabel }}</span>
           </p>
           <p v-if="isOpenCodeGo" class="field-hint">{{ t('settings.saveKeyForModels') }}</p>
           <div
             v-if="hasModelSearch && showModelResults && (modelsLoading || modelResults.length)"
             class="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-surface-border bg-surface shadow-lg"
           >
-            <div v-if="modelsLoading" class="px-3 py-2 text-sm text-gray-500">
+            <div v-if="modelsLoading" class="px-3 py-2 text-sm text-neutral-500">
               {{ t('settings.searching') }}
             </div>
             <button
@@ -408,20 +408,20 @@ onUnmounted(() => {
               @mousedown.prevent="selectModel(m)"
             >
               <span class="text-white">{{ m.name }}</span>
-              <span class="mt-0.5 block text-xs text-gray-500">{{ m.id }}</span>
+              <span class="mt-0.5 block text-xs text-neutral-500">{{ m.id }}</span>
             </button>
           </div>
         </div>
 
         <div v-if="isOpenRouter" class="space-y-2 border-t border-surface-border pt-4">
-          <h3 class="text-sm font-medium text-gray-300">{{ t('settings.creditsTitle') }}</h3>
+          <h3 class="text-sm font-medium text-neutral-300">{{ t('settings.creditsTitle') }}</h3>
           <p v-if="creditsError" class="text-sm text-red-400">{{ creditsError }}</p>
           <template v-else-if="credits">
             <p v-if="credits.remaining != null" class="text-sm text-white">
               {{ t('settings.creditsRemaining') }}
               <span class="text-accent">{{ formatCredits(credits.remaining) }}</span>
             </p>
-            <p v-if="credits.source === 'credits'" class="text-xs text-gray-500">
+            <p v-if="credits.source === 'credits'" class="text-xs text-neutral-500">
               {{
                 t('settings.creditsPurchasedUsed', {
                   total: formatCredits(credits.total_credits),
@@ -429,7 +429,7 @@ onUnmounted(() => {
                 })
               }}
             </p>
-            <p v-else class="text-xs text-gray-500">
+            <p v-else class="text-xs text-neutral-500">
               {{ t('settings.keyUsage', { used: formatCredits(credits.usage) }) }}
               <span v-if="credits.limit_remaining != null">
                 {{
@@ -441,7 +441,7 @@ onUnmounted(() => {
               <span v-else>{{ t('settings.keyBalanceHint') }}</span>
             </p>
           </template>
-          <p v-else class="text-sm text-gray-500">{{ t('settings.saveTokenForCredits') }}</p>
+          <p v-else class="text-sm text-neutral-500">{{ t('settings.saveTokenForCredits') }}</p>
         </div>
 
         <div class="flex items-center gap-4 border-t border-surface-border pt-5">
@@ -449,7 +449,7 @@ onUnmounted(() => {
             <Icon name="save" />
             {{ saving ? t('common.saving') : t('settings.saveSettings') }}
           </button>
-          <span v-if="saved" role="status" class="text-sm text-green-400">{{
+          <span v-if="saved" role="status" class="text-sm text-neutral-100">{{
             t('common.saved')
           }}</span>
         </div>

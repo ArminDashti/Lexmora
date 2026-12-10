@@ -333,11 +333,11 @@ onMounted(loadOptions)
 <template>
   <div class="space-y-6">
     <form class="card space-y-4" @submit.prevent="submit">
-      <div v-if="optionsLoading" class="text-sm text-gray-500">{{ t('transform.loadingOptions') }}</div>
+      <div v-if="optionsLoading" class="text-sm text-neutral-500">{{ t('transform.loadingOptions') }}</div>
 
       <div v-else class="flex flex-wrap items-end gap-3">
         <div class="w-full max-w-[11rem]">
-          <label class="mb-1 block text-sm text-gray-400">{{ t('transform.operation') }}</label>
+          <label class="mb-1 block text-sm text-neutral-400">{{ t('transform.operation') }}</label>
           <select v-model="operation" class="select-field select-compact">
             <option v-for="op in sortedOperations" :key="op.value" :value="op.value">
               {{ optionLabel('operation', op.value, op.label) }}
@@ -347,7 +347,7 @@ onMounted(loadOptions)
 
         <template v-if="directions.length">
           <div class="w-full max-w-[14rem]">
-            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.direction') }}</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('transform.direction') }}</label>
             <select v-model="direction" class="select-field select-compact">
               <option v-for="d in directions" :key="d.value" :value="d.value">
                 {{ optionLabel('direction', d.value, d.label) }}
@@ -355,7 +355,7 @@ onMounted(loadOptions)
             </select>
           </div>
           <div v-if="modes.length" class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.mode') }}</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('transform.mode') }}</label>
             <select v-model="mode" class="select-field select-compact">
               <option v-for="m in modes" :key="m.value" :value="m.value">
                 {{ optionLabel('mode', m.value, m.label) }}
@@ -363,7 +363,7 @@ onMounted(loadOptions)
             </select>
           </div>
           <div v-if="showTopicField" class="w-full max-w-[12rem]">
-            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.topic') }}</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('transform.topic') }}</label>
             <select v-model="topic" class="select-field select-compact">
               <option v-for="t in topics" :key="t.value" :value="t.value">
                 {{ t.label }}
@@ -374,7 +374,7 @@ onMounted(loadOptions)
 
         <template v-if="styles.length">
           <div class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.style') }}</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('transform.style') }}</label>
             <select v-model="style" class="select-field select-compact">
               <option v-for="s in styles" :key="s.value" :value="s.value">
                 {{ s.label }}
@@ -385,7 +385,7 @@ onMounted(loadOptions)
 
         <template v-if="languages.length && operation !== 'term'">
           <div class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-gray-400">{{ t('transform.language') }}</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('transform.language') }}</label>
             <select v-model="language" class="select-field select-compact">
               <option v-for="l in languages" :key="l.value" :value="l.value">
                 {{ optionLabel('language', l.value, l.label) }}
@@ -403,7 +403,7 @@ onMounted(loadOptions)
       </div>
 
       <div v-if="showMovieField" class="max-w-md">
-        <label class="mb-1 block text-sm text-gray-400">{{ t('transform.movieName') }}</label>
+        <label class="mb-1 block text-sm text-neutral-400">{{ t('transform.movieName') }}</label>
         <input
           v-model="movieName"
           class="input-field"
@@ -415,7 +415,7 @@ onMounted(loadOptions)
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <div class="mb-1 flex items-center justify-between gap-2">
-              <label class="text-sm text-gray-400">{{ t('transform.firstWord') }}</label>
+              <label class="text-sm text-neutral-400">{{ t('transform.firstWord') }}</label>
               <button
                 type="button"
                 class="btn-ghost px-2 py-1 text-xs"
@@ -436,7 +436,7 @@ onMounted(loadOptions)
           </div>
           <div>
             <div class="mb-1 flex items-center justify-between gap-2">
-              <label class="text-sm text-gray-400">{{ t('transform.secondWord') }}</label>
+              <label class="text-sm text-neutral-400">{{ t('transform.secondWord') }}</label>
               <button
                 type="button"
                 class="btn-ghost px-2 py-1 text-xs"
@@ -460,7 +460,7 @@ onMounted(loadOptions)
 
       <div v-else>
         <div class="mb-1 flex items-center justify-between gap-2">
-          <label class="text-sm text-gray-400">{{ t('transform.inputText') }}</label>
+          <label class="text-sm text-neutral-400">{{ t('transform.inputText') }}</label>
           <button
             type="button"
             class="btn-ghost px-2 py-1 text-xs"
@@ -481,7 +481,7 @@ onMounted(loadOptions)
         />
       </div>
 
-      <p v-if="pasteError" class="text-sm text-amber-400">{{ pasteError }}</p>
+      <p v-if="pasteError" class="text-sm text-neutral-100">{{ pasteError }}</p>
       <p v-if="error" class="text-sm text-red-400">{{ error }}</p>
 
       <button class="btn-primary" type="submit" :disabled="loading || !canSubmit">
@@ -506,7 +506,7 @@ onMounted(loadOptions)
         </span>
         <div class="min-w-0">
           <p class="truncate font-semibold text-white">{{ result.type_display }}</p>
-          <p class="truncate text-sm text-gray-400">
+          <p class="truncate text-sm text-neutral-400">
             <template v-if="isAdmin()"
               >{{ result.model }}<template v-if="resultDate"> · </template></template
             ><template v-if="resultDate">{{ resultDate }}</template>

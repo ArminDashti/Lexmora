@@ -200,7 +200,7 @@ onMounted(load)
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-semibold text-white">{{ t('users.title') }}</h1>
-        <p class="mt-1 text-sm text-gray-400">{{ t('users.subtitle') }}</p>
+        <p class="mt-1 text-sm text-neutral-400">{{ t('users.subtitle') }}</p>
       </div>
       <button class="btn-primary" @click="openCreate">
         <Icon name="plus" />
@@ -210,7 +210,7 @@ onMounted(load)
 
     <div class="card flex flex-col gap-3 md:flex-row">
       <div class="relative flex-1">
-        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-gray-400">
+        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-neutral-400">
           <Icon name="search" />
         </span>
         <input
@@ -237,7 +237,7 @@ onMounted(load)
     <div class="card overflow-x-auto p-0">
       <table class="w-full min-w-[860px] text-sm">
         <thead>
-          <tr class="border-b border-surface-border text-left text-gray-400">
+          <tr class="border-b border-surface-border text-left text-neutral-400">
             <th class="px-4 py-3 font-medium">{{ t('users.colUser') }}</th>
             <th class="px-4 py-3 font-medium">{{ t('users.colRole') }}</th>
             <th class="px-4 py-3 font-medium">{{ t('users.colStatus') }}</th>
@@ -248,10 +248,10 @@ onMounted(load)
         </thead>
         <tbody>
           <tr v-if="loading">
-            <td colspan="6" class="px-4 py-8 text-center text-gray-400">{{ t('common.loading') }}</td>
+            <td colspan="6" class="px-4 py-8 text-center text-neutral-400">{{ t('common.loading') }}</td>
           </tr>
           <tr v-else-if="users.length === 0">
-            <td colspan="6" class="px-4 py-8 text-center text-gray-400">{{ t('users.empty') }}</td>
+            <td colspan="6" class="px-4 py-8 text-center text-neutral-400">{{ t('users.empty') }}</td>
           </tr>
           <tr
             v-for="user in users"
@@ -276,7 +276,7 @@ onMounted(load)
                       {{ t('users.you') }}
                     </span>
                   </span>
-                  <span class="block truncate text-gray-400">{{ user.email || user.username }}</span>
+                  <span class="block truncate text-neutral-400">{{ user.email || user.username }}</span>
                 </span>
               </div>
             </td>
@@ -286,25 +286,25 @@ onMounted(load)
                 :class="
                   user.role === 'admin'
                     ? 'bg-accent/20 text-accent'
-                    : 'bg-surface-border/60 text-gray-300'
+                    : 'bg-surface-border/60 text-neutral-300'
                 "
               >
                 {{ user.role === 'admin' ? t('users.roleAdmin') : t('users.roleUser') }}
               </span>
             </td>
             <td class="px-4 py-3">
-              <span :class="user.is_active ? 'text-emerald-400' : 'text-red-400'">
+              <span :class="user.is_active ? 'text-neutral-100' : 'text-red-400'">
                 {{ user.is_active ? t('users.active') : t('users.inactive') }}
               </span>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-gray-400">{{ formatDate(user.created_at) }}</td>
-            <td class="px-4 py-3 text-gray-400">
+            <td class="whitespace-nowrap px-4 py-3 text-neutral-400">{{ formatDate(user.created_at) }}</td>
+            <td class="px-4 py-3 text-neutral-400">
               <span class="block whitespace-nowrap">{{ formatDate(user.last_login_at) }}</span>
-              <span v-if="user.last_login_ip" dir="ltr" class="block font-mono text-xs text-gray-500">{{ user.last_login_ip }}</span>
+              <span v-if="user.last_login_ip" dir="ltr" class="block font-mono text-xs text-neutral-500">{{ user.last_login_ip }}</span>
               <span
                 v-if="user.last_login_user_agent"
                 :title="user.last_login_user_agent"
-                class="block max-w-[220px] truncate text-xs text-gray-500"
+                class="block max-w-[220px] truncate text-xs text-neutral-500"
               >
                 {{ user.last_login_user_agent }}
               </span>
@@ -343,7 +343,7 @@ onMounted(load)
           <h3 class="text-lg font-semibold text-white">
             {{ editing ? t('users.edit') : t('users.create') }}
           </h3>
-          <button class="text-gray-400 hover:text-white" :aria-label="t('users.cancel')" @click="closeForm">
+          <button class="text-neutral-400 hover:text-white" :aria-label="t('users.cancel')" @click="closeForm">
             <Icon name="close" />
           </button>
         </div>
@@ -351,17 +351,17 @@ onMounted(load)
         <form class="space-y-4" @submit.prevent="submitForm">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-sm text-gray-400">{{ t('users.firstName') }} *</label>
+              <label class="mb-1 block text-sm text-neutral-400">{{ t('users.firstName') }} *</label>
               <input v-model="form.first_name" class="input-field" autocomplete="given-name" required />
             </div>
             <div>
-              <label class="mb-1 block text-sm text-gray-400">{{ t('users.lastName') }} *</label>
+              <label class="mb-1 block text-sm text-neutral-400">{{ t('users.lastName') }} *</label>
               <input v-model="form.last_name" class="input-field" autocomplete="family-name" required />
             </div>
           </div>
 
           <div>
-            <label class="mb-1 block text-sm text-gray-400">{{ t('users.email') }} *</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('users.email') }} *</label>
             <input
               v-model="form.email"
               class="input-field"
@@ -373,7 +373,7 @@ onMounted(load)
           </div>
 
           <div>
-            <label class="mb-1 block text-sm text-gray-400">
+            <label class="mb-1 block text-sm text-neutral-400">
               {{ editing ? t('users.newPassword') : t('users.password') }} *
             </label>
             <input
@@ -384,12 +384,12 @@ onMounted(load)
               minlength="8"
               :required="!editing"
             />
-            <p v-if="editing" class="mt-1 text-xs text-gray-500">{{ t('users.newPasswordHint') }}</p>
+            <p v-if="editing" class="mt-1 text-xs text-neutral-500">{{ t('users.newPasswordHint') }}</p>
           </div>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-sm text-gray-400">{{ t('users.role') }}</label>
+              <label class="mb-1 block text-sm text-neutral-400">{{ t('users.role') }}</label>
               <select
                 v-model="form.role"
                 class="select-field"
@@ -399,7 +399,7 @@ onMounted(load)
                 <option value="admin">{{ t('users.roleAdmin') }}</option>
               </select>
             </div>
-            <label class="flex items-center gap-2 self-end pb-2 text-sm text-gray-300">
+            <label class="flex items-center gap-2 self-end pb-2 text-sm text-neutral-300">
               <input
                 v-model="form.is_active"
                 type="checkbox"
@@ -443,9 +443,9 @@ onMounted(load)
         <div class="mb-4 flex items-start justify-between gap-4">
           <div>
             <h3 class="text-lg font-semibold text-white">{{ t('users.loginHistory') }}</h3>
-            <p class="text-sm text-gray-400">
+            <p class="text-sm text-neutral-400">
               {{ fullName(historyUser) }}
-              <span v-if="historyUser.login_count != null" class="text-gray-500">
+              <span v-if="historyUser.login_count != null" class="text-neutral-500">
                 · {{ t('users.loginsCount', { count: historyUser.login_count }) }}
               </span>
             </p>
@@ -456,27 +456,27 @@ onMounted(load)
           </button>
         </div>
 
-        <p v-if="historyLoading" class="py-8 text-center text-gray-400">{{ t('common.loading') }}</p>
+        <p v-if="historyLoading" class="py-8 text-center text-neutral-400">{{ t('common.loading') }}</p>
         <p v-else-if="historyError" class="text-sm text-red-400">{{ historyError }}</p>
-        <p v-else-if="historyRecords.length === 0" class="py-8 text-center text-gray-400">
+        <p v-else-if="historyRecords.length === 0" class="py-8 text-center text-neutral-400">
           {{ t('users.noLogins') }}
         </p>
         <ul v-else class="divide-y divide-surface-border">
           <li v-for="record in historyRecords" :key="record.id" class="py-3">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm text-white">{{ formatDate(record.created_at) }}</span>
-              <span dir="ltr" class="font-mono text-xs text-gray-300">{{ record.ip_address || '—' }}</span>
-              <span class="rounded-full bg-surface-border/60 px-2 py-0.5 text-xs text-gray-300">
+              <span dir="ltr" class="font-mono text-xs text-neutral-300">{{ record.ip_address || '—' }}</span>
+              <span class="rounded-full bg-surface-border/60 px-2 py-0.5 text-xs text-neutral-300">
                 {{ record.auth_provider }}
               </span>
               <span
                 class="rounded-full px-2 py-0.5 text-xs font-medium"
-                :class="record.successful ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'"
+                :class="record.successful ? 'bg-neutral-500/15 text-neutral-200' : 'bg-red-500/15 text-red-400'"
               >
                 {{ record.successful ? t('users.successful') : t('users.failed') }}
               </span>
             </div>
-            <p v-if="record.user_agent" :title="record.user_agent" class="mt-1 truncate text-xs text-gray-500">
+            <p v-if="record.user_agent" :title="record.user_agent" class="mt-1 truncate text-xs text-neutral-500">
               {{ record.user_agent }}
             </p>
           </li>

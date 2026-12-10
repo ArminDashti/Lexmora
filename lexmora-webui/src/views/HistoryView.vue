@@ -218,14 +218,14 @@ onUnmounted(() => {
       <template v-if="showFilterFields">
         <div class="flex min-w-0 flex-1 flex-nowrap items-end gap-3">
           <div ref="typeMenuRoot" class="relative min-w-0 flex-[1.4]">
-            <label class="mb-1 block text-sm text-gray-400">{{ t('history.type') }}</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('history.type') }}</label>
             <button
               type="button"
               class="select-field flex h-10 w-full items-center justify-between text-start text-sm"
               @click="typeMenuOpen = !typeMenuOpen"
             >
               <span class="truncate">{{ typeFilterLabel }}</span>
-              <span class="text-gray-500">▾</span>
+              <span class="text-neutral-500">▾</span>
             </button>
             <div
               v-if="typeMenuOpen"
@@ -233,7 +233,7 @@ onUnmounted(() => {
             >
               <button
                 type="button"
-                class="mb-1 w-full rounded px-2 py-1.5 text-start text-sm text-gray-400 hover:bg-surface hover:text-white"
+                class="mb-1 w-full rounded px-2 py-1.5 text-start text-sm text-neutral-400 hover:bg-surface hover:text-white"
                 @click="clearTypes"
               >
                 {{ t('history.allTypes') }}
@@ -241,7 +241,7 @@ onUnmounted(() => {
               <label
                 v-for="typeValue in HISTORY_TYPE_VALUES"
                 :key="typeValue"
-                class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-200 hover:bg-surface"
+                class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-neutral-200 hover:bg-surface"
               >
                 <input
                   type="checkbox"
@@ -255,7 +255,7 @@ onUnmounted(() => {
             </div>
           </div>
           <div class="min-w-0 flex-1">
-            <label class="mb-1 block text-sm text-gray-400">{{ t('history.from') }}</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('history.from') }}</label>
             <input
               v-model="fromDate"
               type="date"
@@ -264,7 +264,7 @@ onUnmounted(() => {
             />
           </div>
           <div class="min-w-0 flex-1">
-            <label class="mb-1 block text-sm text-gray-400">{{ t('history.to') }}</label>
+            <label class="mb-1 block text-sm text-neutral-400">{{ t('history.to') }}</label>
             <input
               v-model="toDate"
               type="date"
@@ -275,7 +275,7 @@ onUnmounted(() => {
           <button
             v-if="fromDate || toDate || typeFilters.length"
             type="button"
-            class="inline-flex h-10 shrink-0 items-center gap-2 text-sm text-gray-400 hover:text-white"
+            class="inline-flex h-10 shrink-0 items-center gap-2 text-sm text-neutral-400 hover:text-white"
             @click="clearFilters"
           >
             <Icon name="clear" />
@@ -307,7 +307,7 @@ onUnmounted(() => {
     <div class="card overflow-hidden p-0">
       <div class="overflow-x-auto">
         <table class="w-full text-center text-sm [&_td]:align-middle [&_th]:align-middle">
-          <thead class="border-b border-surface-border bg-surface text-gray-400">
+          <thead class="border-b border-surface-border bg-surface text-neutral-400">
             <tr>
               <th class="w-10 px-4 py-3">
                 <input
@@ -343,12 +343,12 @@ onUnmounted(() => {
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="tableColspan" class="px-4 py-8 text-center text-gray-500">
+              <td :colspan="tableColspan" class="px-4 py-8 text-center text-neutral-500">
                 {{ t('common.loading') }}
               </td>
             </tr>
             <tr v-else-if="items.length === 0">
-              <td :colspan="tableColspan" class="px-4 py-8 text-center text-gray-500">
+              <td :colspan="tableColspan" class="px-4 py-8 text-center text-neutral-500">
                 {{ t('history.noHistory') }}
               </td>
             </tr>
@@ -387,7 +387,7 @@ onUnmounted(() => {
               </td>
               <td class="px-4 py-3 whitespace-nowrap">{{ displayDate(item) }}</td>
               <td class="px-4 py-3">
-                <span class="inline-flex items-center gap-2 whitespace-nowrap text-gray-400">
+                <span class="inline-flex items-center gap-2 whitespace-nowrap text-neutral-400">
                   <span class="inline-flex items-center" :class="{ 'text-accent': item.my_reaction === 1 }">
                     <Icon name="like" />
                   </span>
@@ -413,7 +413,7 @@ onUnmounted(() => {
 
     <div
       v-if="total > PAGE_SIZE"
-      class="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-400"
+      class="flex flex-wrap items-center justify-between gap-3 text-sm text-neutral-400"
     >
       <span>
         {{ t('history.pageInfo', { page, totalPages, total }) }}

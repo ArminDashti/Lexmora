@@ -97,7 +97,7 @@ function restart() {
 
     <div v-if="phase === 'setup'" class="card space-y-5">
       <div class="w-full max-w-[12rem]">
-        <label class="mb-1 block text-sm text-gray-400">{{ t('quiz.countLabel') }}</label>
+        <label class="mb-1 block text-sm text-neutral-400">{{ t('quiz.countLabel') }}</label>
         <input
           v-model.number="count"
           type="number"
@@ -114,26 +114,26 @@ function restart() {
     </div>
 
     <div v-else-if="phase === 'play' && current" class="card space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-400">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-400">
         <span>{{ t('quiz.questionOf', { current: index + 1, total: questions.length }) }}</span>
         <span>{{ current.type_display }}</span>
       </div>
 
       <div>
-        <p class="mb-1 text-xs uppercase tracking-wide text-gray-500">{{ t('quiz.english') }}</p>
-        <div class="rounded-lg border border-surface-border bg-surface p-4 text-gray-100 whitespace-pre-wrap">
+        <p class="mb-1 text-xs uppercase tracking-wide text-neutral-500">{{ t('quiz.english') }}</p>
+        <div class="rounded-lg border border-surface-border bg-surface p-4 text-neutral-100 whitespace-pre-wrap">
           {{ current.prompt }}
         </div>
       </div>
 
       <div>
-        <p class="mb-1 text-xs uppercase tracking-wide text-gray-500">{{ t('quiz.persian') }}</p>
+        <p class="mb-1 text-xs uppercase tracking-wide text-neutral-500">{{ t('quiz.persian') }}</p>
         <div
           class="rounded-lg border p-4 whitespace-pre-wrap min-h-[3.5rem]"
           :class="
             revealed
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100'
-              : 'border-surface-border bg-surface text-gray-500'
+              ? 'border-neutral-500/40 bg-neutral-500/10 text-neutral-100'
+              : 'border-surface-border bg-surface text-neutral-500'
           "
           dir="rtl"
         >

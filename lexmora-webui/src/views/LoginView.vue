@@ -51,15 +51,15 @@ async function submit() {
         width="390"
         height="80"
       />
-      <p class="mb-6 text-center text-sm text-gray-400">{{ t('login.title') }}</p>
+      <p class="mb-6 text-center text-sm text-neutral-400">{{ t('login.title') }}</p>
 
       <form class="space-y-4" @submit.prevent="submit">
         <div>
-          <label class="mb-1 block text-sm text-gray-400">{{ t('login.username') }}</label>
+          <label class="mb-1 block text-sm text-neutral-400">{{ t('login.username') }}</label>
           <input v-model="username" class="input-field" autocomplete="username" />
         </div>
         <div>
-          <label class="mb-1 block text-sm text-gray-400">{{ t('login.password') }}</label>
+          <label class="mb-1 block text-sm text-neutral-400">{{ t('login.password') }}</label>
           <input
             v-model="password"
             type="password"
@@ -78,7 +78,7 @@ async function submit() {
         <OAuthButtons :providers="providers" />
       </div>
 
-      <p class="mt-6 text-center text-sm text-gray-400">
+      <p class="mt-6 text-center text-sm text-neutral-400">
         {{ t('login.noAccount') }}
         <RouterLink to="/register" class="text-accent hover:underline">
           {{ t('login.createAccount') }}

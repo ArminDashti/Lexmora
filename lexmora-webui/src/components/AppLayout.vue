@@ -50,7 +50,7 @@ const links = computed(() => [
 function linkClass(to: string) {
   return route.path === to
     ? 'bg-accent/20 text-accent'
-    : 'text-gray-400 hover:bg-surface-border/50 hover:text-white'
+    : 'text-neutral-400 hover:bg-surface-border/50 hover:text-white'
 }
 
 </script>
@@ -82,7 +82,7 @@ function linkClass(to: string) {
 
       <button
         type="button"
-        class="mt-4 flex items-center justify-center rounded-lg px-3 py-2.5 text-gray-400 transition hover:bg-surface-border/50 hover:text-white"
+        class="mt-4 flex items-center justify-center rounded-lg px-3 py-2.5 text-neutral-400 transition hover:bg-surface-border/50 hover:text-white"
         :aria-expanded="!collapsed"
         :aria-label="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
         :title="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"

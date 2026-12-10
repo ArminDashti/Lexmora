@@ -9,13 +9,13 @@ export default {
       },
       colors: {
         surface: {
-          DEFAULT: '#1c1917',
-          raised: '#292524',
-          border: '#44403c',
+          DEFAULT: '#000000',
+          raised: '#171717',
+          border: '#404040',
         },
         accent: {
-          DEFAULT: '#f59e0b',
-          muted: '#d97706',
+          DEFAULT: '#ffffff',
+          muted: '#d4d4d4',
         },
       },
     },

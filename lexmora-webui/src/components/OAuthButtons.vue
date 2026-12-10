@@ -8,7 +8,7 @@ const { t } = useI18n()
 
 <template>
   <div v-if="providers && (providers.google || providers.microsoft)" class="space-y-3">
-    <div class="flex items-center gap-3 text-xs text-gray-500">
+    <div class="flex items-center gap-3 text-xs text-neutral-500">
       <span class="h-px flex-1 bg-surface-border" />
       {{ t('login.orContinue') }}
       <span class="h-px flex-1 bg-surface-border" />
@@ -16,7 +16,7 @@ const { t } = useI18n()
     <a
       v-if="providers.google"
       :href="oauthStartUrl('google')"
-      class="btn-ghost w-full bg-white text-gray-800 hover:border-gray-400 hover:text-gray-900"
+      class="btn-ghost w-full bg-white text-neutral-800 hover:border-neutral-400 hover:text-neutral-900"
     >
       <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/>
@@ -29,7 +29,7 @@ const { t } = useI18n()
     <a
       v-if="providers.microsoft"
       :href="oauthStartUrl('microsoft')"
-      class="btn-ghost w-full bg-white text-gray-800 hover:border-gray-400 hover:text-gray-900"
+      class="btn-ghost w-full bg-white text-neutral-800 hover:border-neutral-400 hover:text-neutral-900"
     >
       <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
         <rect x="2" y="2" width="9" height="9" fill="#f25022"/>
