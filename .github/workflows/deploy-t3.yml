@@ -66,8 +66,9 @@ jobs:
             else
               while IFS= read -r f; do
                 case "$f" in
-                  lexmora-api/*|.github/*) deploy_api=true ;;
-                  lexmora-webui/*|.github/*) deploy_webui=true ;;
+                  lexmora-api/*) deploy_api=true ;;
+                  lexmora-webui/*) deploy_webui=true ;;
+                  .github/*) deploy_api=true; deploy_webui=true ;;
                 esac
               done < <(git diff --name-only "$before" "$after")
             fi
