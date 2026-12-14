@@ -98,6 +98,20 @@ jobs:
             fi
           done
 
+      # Test gate: a failing step fails the job, so the deploy steps below
+      # (no continue-on-error) never ship untested code to T3.
+      - name: Set up Go (API tests)
+        if: steps.areas.outputs.api == 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: lexmora-api/go.mod
+          cache-dependency-path: lexmora-api/go.sum
+
+      - name: Run Go tests (blocks API deploy on failure)
+        if: steps.areas.outputs.api == 'true'
+        working-directory: lexmora-api
+        run: go test ./...
+
       - name: Deploy API stack
         if: steps.areas.outputs.api == 'true'
         env:
@@ -105,6 +119,24 @@ jobs:
           T3_SSH_USER: ${{ secrets.T3_SSH_USER }}
           T3_SSH_PORT: ${{ secrets.T3_SSH_PORT || vars.T3_SSH_PORT || '22' }}
         run: bash .github/scripts/deploy-t3-component.sh api
+
+      # WebUI has no unit-test runner yet; vue-tsc typecheck + vite build
+      # (npm run build) is its test gate. The Docker build re-runs it
+      # inside the image, so a broken build can never ship either way.
+      - name: Set up Node (WebUI build gate)
+        if: steps.areas.outputs.webui == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: lexmora-webui/package-lock.json
+
+      - name: Build Web UI (blocks WebUI deploy on failure)
+        if: steps.areas.outputs.webui == 'true'
+        working-directory: lexmora-webui
+        run: |
+          npm ci
+          npm run build
 
       - name: Deploy Web UI stack
         if: steps.areas.outputs.webui == 'true'
