@@ -35,6 +35,8 @@ export type IconName =
   | 'like'
   | 'dislike'
   | 'bell'
+  | 'panelLeft'
+  | 'panelLeftClose'
 </script>
 
 <template>
@@ -184,6 +186,15 @@ export type IconName =
     <template v-else-if="name === 'bell'">
       <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
       <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </template>
+    <template v-else-if="name === 'panelLeft'">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+    </template>
+    <template v-else-if="name === 'panelLeftClose'">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m16 15-3-3 3-3" />
     </template>
   </svg>
 </template>

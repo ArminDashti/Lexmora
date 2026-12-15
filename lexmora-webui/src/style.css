@@ -20,6 +20,7 @@
     --hx-btn-primary-ink: #1b1e22;
     --hx-switch-off: #39393d;
     --hx-switch-on: #34c759;
+    --hx-bg-d: #24282d;
     color-scheme: dark;
   }
 
@@ -36,6 +37,7 @@
     --hx-btn-primary-ink: #ffffff;
     --hx-switch-off: #c7c7cc;
     --hx-switch-on: #34c759;
+    --hx-bg-d: #f9f9f9;
     color-scheme: light;
   }
 

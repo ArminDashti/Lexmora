@@ -5,7 +5,7 @@ import { getDisplayName, getUsername, isAdmin, isAuthenticated } from '../api/cl
 import { useI18n } from '../i18n'
 import Icon from './Icon.vue'
 
-const { t, isRtl } = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 
 const SIDEBAR_STORAGE_KEY = 'lexmora_sidebar_collapsed'
@@ -21,10 +21,6 @@ function initialCollapsed(): boolean {
 }
 
 const collapsed = ref(initialCollapsed())
-// Chevron points toward the sidebar edge when expanded, toward content when collapsed (RTL mirrors this).
-const toggleIcon = computed<'prev' | 'next'>(() =>
-  collapsed.value === isRtl.value ? 'prev' : 'next',
-)
 
 function toggleSidebar() {
   collapsed.value = !collapsed.value
@@ -61,37 +57,43 @@ function linkClass(to: string) {
       class="sticky top-0 flex h-screen shrink-0 flex-col self-start border-e border-surface-border bg-surface-raised py-4 transition-[width,padding] duration-200"
       :class="collapsed ? 'w-16 px-2' : 'w-60 px-4'"
     >
-      <RouterLink
-        to="/transform"
-        class="flex items-center gap-2.5"
-        :class="collapsed ? 'justify-center' : 'justify-start'"
-        :aria-label="t('nav.homeAria')"
-        title="Lexmora"
+      <!-- Helix SidebarHeader: logo left, round panel-toggle right; toggle below logo when collapsed. -->
+      <div
+        class="mb-2 border-b border-surface-border pb-2"
+        :class="collapsed ? 'flex flex-col items-center gap-1.5 px-0.5' : 'flex items-center justify-between gap-2'"
       >
-        <img
-          src="/logo-mark.png"
-          alt=""
-          class="hx-logo h-11 w-auto object-contain"
-          width="44"
-          height="44"
-        />
-        <span v-if="!collapsed" class="text-lg font-semibold tracking-tight text-ink">
-          Lexmora
-        </span>
-      </RouterLink>
+        <RouterLink
+          to="/transform"
+          class="flex min-w-0 items-center gap-2.5"
+          :aria-label="t('nav.homeAria')"
+          title="Lexmora"
+        >
+          <img
+            src="/logo-mark.png"
+            alt=""
+            class="hx-logo h-11 w-auto shrink-0 object-contain"
+            width="44"
+            height="44"
+          />
+          <span v-if="!collapsed" class="truncate text-lg font-semibold tracking-tight text-ink">
+            Lexmora
+          </span>
+        </RouterLink>
 
-      <button
-        type="button"
-        class="mt-4 flex items-center justify-center rounded-md px-3 py-2.5 text-muted transition hover:bg-surface hover:text-ink"
-        :aria-expanded="!collapsed"
-        :aria-label="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
-        :title="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
-        @click="toggleSidebar"
-      >
-        <Icon :name="toggleIcon" />
-      </button>
+        <button
+          type="button"
+          class="inline-flex shrink-0 items-center justify-center rounded-full bg-surface text-muted transition hover:bg-[var(--hx-bg-d)] hover:text-ink"
+          :class="collapsed ? 'size-8' : 'size-9'"
+          :aria-expanded="!collapsed"
+          :aria-label="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+          :title="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+          @click="toggleSidebar"
+        >
+          <Icon :name="collapsed ? 'panelLeft' : 'panelLeftClose'" />
+        </button>
+      </div>
 
-      <nav class="mt-4 flex flex-col gap-1">
+      <nav class="flex flex-col gap-1">
         <RouterLink
           v-for="link in links"
           :key="link.to"
