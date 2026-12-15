@@ -11,7 +11,8 @@ Handles user login, JWT issuance/validation, and default user seeding on first b
 - `AuthService.Register` — self-service email/password sign-up (`POST /auth/register`)
 - `OAuthService` (`internal/service/oauth.go`) — Google/Microsoft OAuth2: `GET /auth/oauth/:provider` → provider callback → `AuthService.LoginWithOAuth` creates or links the account by verified email
 - `AuthService.ValidateToken` — parses and verifies JWT claims
-- `middleware.JWTAuth` — Gin middleware protecting `/api/v1/*` routes
+- `middleware.BearerAuth` — Gin middleware protecting `/api/v1/*` routes; accepts a JWT session token or a per-user API key (`lx_…`, Bearer or `X-API-Key`)
+- `ApiKeyService` (`internal/service/apikey.go`) — creates/revokes personal API keys; only SHA-256 hashes are stored and the plaintext is returned once. API-key callers are refused admin routes and key management
 
 Every sign-in (password, register, OAuth) records the client IP (Gin
 `ClientIP()`, honoring `TRUSTED_PROXIES`) and user-agent: a snapshot on the

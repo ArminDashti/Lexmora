@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { api, clearAuth, isAdmin, type CreditsInfo, type OpenRouterModel } from '../api/client'
+import { api, clearAuth, isAdmin, type ApiKeyRecord, type CreditsInfo, type OpenRouterModel } from '../api/client'
 import Icon from '../components/Icon.vue'
 import LanguageSelect from '../components/LanguageSelect.vue'
+import { formatLocalDateTime } from '../utils/datetime'
 import { useI18n } from '../i18n'
 import {
   ensureTransformNotificationPermission,
@@ -37,17 +38,88 @@ const saved = ref(false)
 const transformNotify = ref(isTransformFinishedNotifyEnabled())
 const transformNotifyHint = ref('')
 
-type SettingsSection = 'general' | 'api' | 'danger'
+type SettingsSection = 'general' | 'api' | 'apikeys' | 'danger'
 
 const activeSection = ref<SettingsSection>('general')
 const settingsSections = computed(() => {
   const sections = [
     { id: 'general' as const, label: t('settings.generalTitle'), icon: 'settings' as const },
     { id: 'api' as const, label: t('settings.apiTitle'), icon: 'key' as const },
+    { id: 'apikeys' as const, label: t('settings.apiKeysTitle'), icon: 'key' as const },
     { id: 'danger' as const, label: t('settings.dangerTitle'), icon: 'clear' as const },
   ]
-  return isAdmin() ? sections : sections.filter((s) => s.id === 'general')
+  // Personal API keys belong to every user; provider settings/danger zone are admin-only.
+  return isAdmin() ? sections : sections.filter((s) => s.id === 'general' || s.id === 'apikeys')
 })
+
+// --- Personal API keys (every user) ---
+const apiKeys = ref<ApiKeyRecord[]>([])
+const newApiKeyName = ref('')
+const createdApiKey = ref('')
+const keysLoading = ref(true)
+const keysCreating = ref(false)
+const keysError = ref('')
+const createdKeyCopied = ref(false)
+
+const apiBase = `${window.location.origin}${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}/api/v1`
+const curlExample = computed(
+  () =>
+    `curl ${apiBase}/transform \\\n` +
+    `  -H "Authorization: Bearer YOUR_API_KEY" \\\n` +
+    `  -H "Content-Type: application/json" \\\n` +
+    `  -d '{"operation":"simplify","text":"Hello world"}'`,
+)
+
+async function loadApiKeys() {
+  keysLoading.value = true
+  keysError.value = ''
+  try {
+    apiKeys.value = await api.listApiKeys()
+  } catch (e) {
+    keysError.value = e instanceof Error ? e.message : t('settings.apiKeysLoadFailed')
+  } finally {
+    keysLoading.value = false
+  }
+}
+
+async function createApiKey() {
+  keysCreating.value = true
+  keysError.value = ''
+  createdKeyCopied.value = false
+  try {
+    const created = await api.createApiKey(newApiKeyName.value.trim())
+    createdApiKey.value = created.key
+    newApiKeyName.value = ''
+    await loadApiKeys()
+  } catch (e) {
+    keysError.value = e instanceof Error ? e.message : t('settings.apiKeyCreateFailed')
+  } finally {
+    keysCreating.value = false
+  }
+}
+
+async function revokeApiKey(key: ApiKeyRecord) {
+  if (!confirm(t('settings.apiKeyConfirmRevoke'))) return
+  keysError.value = ''
+  try {
+    await api.revokeApiKey(key.id)
+    if (createdApiKey.value && key.key_prefix && createdApiKey.value.startsWith(key.key_prefix)) {
+      createdApiKey.value = ''
+    }
+    await loadApiKeys()
+  } catch (e) {
+    keysError.value = e instanceof Error ? e.message : t('settings.apiKeyRevokeFailed')
+  }
+}
+
+async function copyCreatedKey() {
+  try {
+    await navigator.clipboard.writeText(createdApiKey.value)
+    createdKeyCopied.value = true
+  } catch {
+    keysError.value = t('transform.copyFailed')
+  }
+}
 
 function sectionClass(id: SettingsSection) {
   if (activeSection.value === id) {
@@ -250,7 +322,10 @@ function onModelBlur() {
   }, 150)
 }
 
-onMounted(load)
+onMounted(() => {
+  void load()
+  void loadApiKeys()
+})
 onUnmounted(() => {
   if (searchTimer) clearTimeout(searchTimer)
 })
@@ -454,6 +529,71 @@ onUnmounted(() => {
           }}</span>
         </div>
       </form>
+
+      <section v-show="activeSection === 'apikeys'" class="card space-y-5">
+        <div>
+          <h2 class="section-title">{{ t('settings.apiKeysTitle') }}</h2>
+          <p class="section-desc">{{ t('settings.apiKeysDesc') }}</p>
+        </div>
+
+        <p v-if="keysError" role="alert" class="text-sm text-red-400">{{ keysError }}</p>
+
+        <div v-if="createdApiKey" class="space-y-2 rounded-lg border border-accent/40 bg-accent/10 p-4">
+          <p class="text-sm font-medium text-white">{{ t('settings.apiKeyCreatedOnce') }}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <code class="min-w-0 flex-1 break-all rounded bg-black/40 px-3 py-2 text-sm text-neutral-100">{{ createdApiKey }}</code>
+            <button type="button" class="btn-primary" @click="copyCreatedKey">
+              <Icon name="copy" />
+              {{ createdKeyCopied ? t('transform.copied') : t('transform.copy') }}
+            </button>
+          </div>
+        </div>
+
+        <form class="flex flex-wrap items-end gap-3" @submit.prevent="createApiKey">
+          <div class="min-w-48 flex-1">
+            <label class="field-label" for="settings-api-key-name">{{ t('settings.apiKeyName') }}</label>
+            <input
+              id="settings-api-key-name"
+              v-model="newApiKeyName"
+              class="input-field"
+              :placeholder="t('settings.apiKeyNamePlaceholder')"
+              maxlength="100"
+              autocomplete="off"
+            />
+          </div>
+          <button type="submit" class="btn-primary" :disabled="keysCreating">
+            <Icon name="plus" />
+            {{ keysCreating ? t('settings.apiKeyCreating') : t('settings.createApiKey') }}
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <span class="field-label">{{ t('settings.apiKeyBaseUrl') }}</span>
+          <code class="block break-all rounded bg-black/40 px-3 py-2 text-sm text-neutral-100">{{ apiBase }}</code>
+          <span class="field-label">{{ t('settings.apiKeyExample') }}</span>
+          <pre class="overflow-x-auto rounded bg-black/40 px-3 py-2 text-xs leading-relaxed text-neutral-100">{{ curlExample }}</pre>
+        </div>
+
+        <div v-if="keysLoading" class="text-sm text-neutral-500">{{ t('common.loading') }}</div>
+        <p v-else-if="!apiKeys.length" class="text-sm text-neutral-400">{{ t('settings.apiKeysEmpty') }}</p>
+        <ul v-else class="divide-y divide-surface-border">
+          <li v-for="key in apiKeys" :key="key.id" class="flex flex-wrap items-center gap-3 py-3">
+            <div class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-medium text-white">{{ key.name || key.key_prefix }}</span>
+              <span class="block text-xs text-neutral-500">
+                <code>{{ key.key_prefix }}…</code>
+                · {{ t('settings.apiKeyCreated') }} {{ formatLocalDateTime(key.created_at) }}
+                · {{ t('settings.apiKeyLastUsed') }}
+                {{ key.last_used_at ? formatLocalDateTime(key.last_used_at) : t('users.never') }}
+              </span>
+            </div>
+            <button type="button" class="btn-danger" @click="revokeApiKey(key)">
+              <Icon name="delete" />
+              {{ t('settings.revokeApiKey') }}
+            </button>
+          </li>
+        </ul>
+      </section>
 
       <section v-show="activeSection === 'danger'" class="card space-y-3 border-red-900/50">
         <div>

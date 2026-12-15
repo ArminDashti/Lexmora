@@ -39,6 +39,27 @@ type User struct {
 	LoginCount         int    `json:"login_count"`
 }
 
+// ApiKeyTokenPrefix marks a personal API key presented as a Bearer or
+// X-API-Key credential. JWTs never carry it, so auth can dispatch on it.
+const ApiKeyTokenPrefix = "lx_"
+
+// ApiKey is a per-user API key. KeyHash is never populated on values
+// returned to handlers/clients — only the exact token's SHA-256 is stored.
+type ApiKey struct {
+	ID         uuid.UUID  `json:"id"`
+	UserID     uuid.UUID  `json:"user_id"`
+	Name       string     `json:"name"`
+	KeyPrefix  string     `json:"key_prefix"`
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+	CreatedAt  time.Time  `json:"created_at"`
+}
+
+// CreatedApiKey is returned once, at creation, with the plaintext token.
+type CreatedApiKey struct {
+	ApiKey
+	Key string `json:"key"`
+}
+
 // UserLoginRecord is one row of the login audit trail: a successful
 // sign-in or a failed password attempt against a known account.
 type UserLoginRecord struct {

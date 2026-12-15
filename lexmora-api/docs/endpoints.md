@@ -1,11 +1,26 @@
 # API Endpoints
 
-All authenticated routes require `Authorization: Bearer <jwt>`.
+All authenticated routes require `Authorization: Bearer <jwt>`, or a personal API key (`Authorization: Bearer lx_…` or `X-API-Key: lx_…`) issued from Settings → Personal API keys. API keys act as their owner, except admin-only routes (users, settings, instructions) and key management, which always require a JWT session.
+
+## Personal API keys
+
+```http
+POST /api/v1/auth/api-keys          {"name": "my script"}   → 201 {id, name, key_prefix, key, created_at}
+GET  /api/v1/auth/api-keys          → [{id, name, key_prefix, last_used_at, created_at}]
+DELETE /api/v1/auth/api-keys/:id    → 204
+```
+
+- The plaintext key (`lx_` + 64 hex chars) is shown **once** at creation; only its SHA-256 hash is stored.
+- Revoking (or deactivating the account) stops the key immediately.
+- A key cannot create/revoke keys and cannot call admin-only endpoints, so a leaked key cannot reach provider secrets in settings.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/api/v1/health` | No | Health check |
 | POST | `/api/v1/auth/login` | No | Login with username/password, returns JWT |
+| POST | `/api/v1/auth/api-keys` | JWT | Create a personal API key (`{name}` optional); returns the plaintext key **once** |
+| GET | `/api/v1/auth/api-keys` | JWT | List your API keys (no secret material) |
+| DELETE | `/api/v1/auth/api-keys/:id` | JWT | Revoke one of your API keys |
 | POST | `/api/v1/transform` | Yes | Run a transform operation |
 | GET | `/api/v1/transform/options` | Yes | Dynamic Operation / Direction / Mode catalog from instruction keys |
 | GET | `/api/v1/history` | Yes | Paginated history (`sort_by`, `sort_order`, `type` comma-separated multi, `from`, `to`, `limit` default 50, `offset`) |

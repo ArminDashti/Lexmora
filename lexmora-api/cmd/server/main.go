@@ -49,6 +49,7 @@ func main() {
 	defer sqlDB.Close()
 
 	userRepo := repository.NewUserRepository(sqlDB)
+	apiKeyRepo := repository.NewApiKeyRepository(sqlDB)
 	settingsRepo := repository.NewSettingsRepository(sqlDB)
 	historyRepo := repository.NewHistoryRepository(sqlDB)
 	instructionRepo := repository.NewInstructionRepository(sqlDB)
@@ -73,6 +74,7 @@ func main() {
 	statsService := service.NewStatsService(historyRepo)
 	quizService := service.NewQuizService(historyRepo)
 	userService := service.NewUserService(userRepo)
+	apiKeyService := service.NewApiKeyService(userRepo, apiKeyRepo)
 	oauthService := service.NewOAuthService(cfg.GoogleClientID, cfg.GoogleClientSecret, cfg.MicrosoftClientID, cfg.MicrosoftClientSecret, cfg.MicrosoftTenant)
 
 	if err := authService.EnsureAdminUser(ctx, service.AdminSeed{
@@ -84,7 +86,7 @@ func main() {
 		log.Fatalf("instructions: %v", err)
 	}
 
-	h := handler.New(authService, transformService, historyService, statsService, settingsService, instructionService, quizService, userService, oauthService, cfg.FrontendURL, cfg.PublicBaseURL, openRouter, openCodeGo)
+	h := handler.New(authService, transformService, historyService, statsService, settingsService, instructionService, quizService, userService, apiKeyService, oauthService, cfg.FrontendURL, cfg.PublicBaseURL, openRouter, openCodeGo)
 
 	router := gin.Default()
 	switch {
@@ -102,7 +104,7 @@ func main() {
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     cfg.CorsOrigins,
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-		AllowHeaders:     []string{"Authorization", "Content-Type"},
+		AllowHeaders:     []string{"Authorization", "Content-Type", "X-API-Key"},
 		AllowCredentials: true,
 	}))
 
@@ -114,9 +116,12 @@ func main() {
 	router.GET("/api/v1/auth/oauth/:provider/callback", h.OAuthCallback)
 
 	api := router.Group("/api/v1")
-	api.Use(middleware.JWTAuth(authService))
+	api.Use(middleware.BearerAuth(authService, apiKeyService))
 	{
 		api.GET("/auth/me", h.Me)
+		api.POST("/auth/api-keys", h.CreateApiKey)
+		api.GET("/auth/api-keys", h.ListApiKeys)
+		api.DELETE("/auth/api-keys/:id", h.RevokeApiKey)
 		api.POST("/transform", h.Transform)
 		api.GET("/transform/options", h.GetTransformOptions)
 		api.GET("/history", h.ListHistory)

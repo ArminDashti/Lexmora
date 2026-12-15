@@ -116,6 +116,12 @@ unverified) or skip it. This keeps confident guesses out.
      Format: ### YYYY-MM-DD — <title>  /  **Goal**, **Steps**, **Gotchas**,
      **What didn't work**. Keep secrets out — point to where they live. -->
 
+### 2026-12-15 — Windows DATABASE_PATH for local API smoke tests
+**Goal:** Run lexmora-api locally on Windows against a temp SQLite DB.
+**Steps:** Set `DATABASE_PATH` to a forward-slash path (e.g. `C:/Users/.../Temp/x.db`) or a relative path; migrations load from `file://migrations` relative to the working directory, so run from `lexmora-api/`.
+**Gotchas:** A backslash absolute path breaks golang-migrate's sqlite URL parse ("invalid port").
+**What didn't work:** `DATABASE_PATH=C:\...\Temp\x.db` — server dies at startup in `RunMigrations`.
+
 ## Git workflow (required)
 
 After any change, always:

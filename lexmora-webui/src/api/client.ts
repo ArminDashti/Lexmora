@@ -164,6 +164,17 @@ export const api = {
   listUserLoginHistory: (id: string, limit = 50) =>
     request<UserLoginRecord[]>(`/users/${id}/login-history?limit=${limit}`),
 
+  listApiKeys: () => request<ApiKeyRecord[]>('/auth/api-keys'),
+
+  createApiKey: (name: string) =>
+    request<CreatedApiKey>('/auth/api-keys', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    }),
+
+  revokeApiKey: (id: string) =>
+    request<void>(`/auth/api-keys/${id}`, { method: 'DELETE' }),
+
   transform: (payload: Record<string, unknown>) =>
     request<TransformResult>('/transform', {
       method: 'POST',
@@ -449,6 +460,20 @@ export interface UserLoginRecord {
   auth_provider: string
   successful: boolean
   created_at: string
+}
+
+export interface ApiKeyRecord {
+  id: string
+  user_id: string
+  name: string
+  key_prefix: string
+  last_used_at?: string
+  created_at: string
+}
+
+// The plaintext key is returned only once, at creation time.
+export interface CreatedApiKey extends ApiKeyRecord {
+  key: string
 }
 
 export interface CreateUserPayload {

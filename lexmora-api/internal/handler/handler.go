@@ -21,6 +21,7 @@ type Handler struct {
 	instructionService *service.InstructionService
 	quizService        *service.QuizService
 	userService        *service.UserService
+	apiKeyService      *service.ApiKeyService
 	oauthService       *service.OAuthService
 	frontendURL        string
 	publicBaseURL      string
@@ -37,6 +38,7 @@ func New(
 	instructionService *service.InstructionService,
 	quizService *service.QuizService,
 	userService *service.UserService,
+	apiKeyService *service.ApiKeyService,
 	oauthService *service.OAuthService,
 	frontendURL, publicBaseURL string,
 	openRouter *service.OpenRouterClient,
@@ -51,6 +53,7 @@ func New(
 		instructionService: instructionService,
 		quizService:        quizService,
 		userService:        userService,
+		apiKeyService:      apiKeyService,
 		oauthService:       oauthService,
 		frontendURL:        frontendURL,
 		publicBaseURL:      publicBaseURL,
