@@ -105,8 +105,12 @@ internal/middleware/  JWT auth middleware
 internal/repository/  Data access
 internal/service/     Business logic
 migrations/           SQL migrations
-instructions/         Reference prompt templates
 ```
+
+Instruction (prompt) templates are seeded into the `instructions` DB table from
+`internal/service/instruction.go` (`defaultInstructionContent`, keys in
+`internal/domain/models.go`) and are editable per-install via the admin
+Instructions API/UI.
 
 ## Docker
 

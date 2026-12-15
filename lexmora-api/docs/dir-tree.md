@@ -7,9 +7,8 @@ lexmora-api/
 │   ├── handler/                    # HTTP handlers
 │   ├── middleware/auth.go          # JWT authentication middleware
 │   ├── repository/                 # SQLite data access
-│   └── service/                    # Business logic and OpenRouter client
+│   └── service/                    # Business logic, providers, and seeded instruction prompts (instruction.go)
 ├── migrations/                     # SQL up/down migrations
-├── instructions/                   # Reference prompt templates
 ├── docs/                           # Project documentation
 ├── growth-log/                     # Evolving architecture and feature notes
 ├── .armin/docker-scripts/          # Primary local/server Docker deploy scripts + YAML
