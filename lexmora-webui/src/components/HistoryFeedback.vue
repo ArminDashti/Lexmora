@@ -53,7 +53,7 @@ async function react(value: number) {
       <button
         type="button"
         class="btn-ghost inline-flex items-center gap-1.5 px-2 py-1 text-sm"
-        :class="{ 'text-red-400': myReaction === -1 }"
+        :class="{ 'text-danger': myReaction === -1 }"
         :aria-pressed="myReaction === -1"
         :aria-label="t('feedback.dislike')"
         :title="t('feedback.dislike')"
@@ -64,6 +64,6 @@ async function react(value: number) {
       </button>
     </div>
 
-    <p v-if="error" class="mt-2 text-sm text-red-400">{{ error }}</p>
+    <p v-if="error" class="mt-2 text-sm text-danger">{{ error }}</p>
   </div>
 </template>

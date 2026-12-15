@@ -49,8 +49,8 @@ const links = computed(() => [
 
 function linkClass(to: string) {
   return route.path === to
-    ? 'bg-accent/20 text-accent'
-    : 'text-neutral-400 hover:bg-surface-border/50 hover:text-white'
+    ? 'bg-surface text-ink'
+    : 'text-muted hover:bg-surface hover:text-ink'
 }
 
 </script>
@@ -71,18 +71,18 @@ function linkClass(to: string) {
         <img
           src="/logo-mark.png"
           alt=""
-          class="h-11 w-auto object-contain"
+          class="hx-logo h-11 w-auto object-contain"
           width="44"
           height="44"
         />
-        <span v-if="!collapsed" class="text-lg font-semibold tracking-tight text-white">
+        <span v-if="!collapsed" class="text-lg font-semibold tracking-tight text-ink">
           Lexmora
         </span>
       </RouterLink>
 
       <button
         type="button"
-        class="mt-4 flex items-center justify-center rounded-lg px-3 py-2.5 text-neutral-400 transition hover:bg-surface-border/50 hover:text-white"
+        class="mt-4 flex items-center justify-center rounded-md px-3 py-2.5 text-muted transition hover:bg-surface hover:text-ink"
         :aria-expanded="!collapsed"
         :aria-label="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
         :title="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
@@ -96,7 +96,7 @@ function linkClass(to: string) {
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition"
+          class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition"
           :class="[collapsed ? 'justify-center' : 'justify-start', linkClass(link.to)]"
           :title="link.label"
         >
@@ -109,7 +109,7 @@ function linkClass(to: string) {
         <RouterLink
           v-if="!authenticated"
           to="/login"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition"
+          class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition"
           :class="[collapsed ? 'justify-center' : 'justify-start', linkClass('/login')]"
           :title="t('nav.signIn')"
         >
@@ -128,12 +128,12 @@ function linkClass(to: string) {
           >
             {{ displayName.charAt(0).toUpperCase() }}
           </span>
-          <span v-if="!collapsed" class="min-w-0 flex-1 truncate text-sm font-medium text-white">
+          <span v-if="!collapsed" class="min-w-0 flex-1 truncate text-sm font-medium text-ink">
             {{ displayName }}
           </span>
           <RouterLink
             to="/settings"
-            class="flex items-center justify-center rounded-lg px-3 py-2.5 text-sm transition"
+            class="flex items-center justify-center rounded-md px-3 py-2.5 text-sm transition"
             :class="linkClass('/settings')"
             :title="t('nav.settings')"
             :aria-label="t('nav.settings')"
@@ -145,7 +145,7 @@ function linkClass(to: string) {
     </aside>
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <main class="w-full flex-1 px-4 py-8">
+      <main class="hx-rise w-full flex-1 px-4 py-8" :key="route.path">
         <RouterView />
       </main>
     </div>

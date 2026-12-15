@@ -19,9 +19,9 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: 'Lexmora',
           short_name: 'Lexmora',
-          description: 'Dark-themed Lexmora app for transforms, history, stats, and settings.',
-                    theme_color: '#000000',
-                    background_color: '#000000',
+          description: 'Lexmora app for transforms, history, stats, and settings.',
+          theme_color: '#58a893',
+          background_color: '#1b1e22',
           display: 'standalone',
           start_url: basePath,
           scope: basePath,

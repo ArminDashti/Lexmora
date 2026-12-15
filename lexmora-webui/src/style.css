@@ -2,31 +2,122 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Helix theme tokens (helix-webui/src/index.css): true-neutral dark with
+   cards one lightness step up, colour only on data and focus rings. RGB
+   triplets so Tailwind opacity modifiers (bg-accent/20) keep working. */
 @layer base {
+  :root,
+  [data-theme='dark'] {
+    --color-ink: 233 235 237;
+    --color-moss: 88 168 147;
+    --color-moss-deep: 111 185 165;
+    --color-fog: 34 38 42;
+    --color-paper: 27 30 34;
+    --color-muted: 154 160 166;
+    --color-line: 46 51 56;
+    --color-danger: 224 112 131;
+    --hx-btn-primary: #e9ebed;
+    --hx-btn-primary-ink: #1b1e22;
+    --hx-switch-off: #39393d;
+    --hx-switch-on: #34c759;
+    color-scheme: dark;
+  }
+
+  [data-theme='light'] {
+    --color-ink: 17 17 17;
+    --color-moss: 47 122 102;
+    --color-moss-deep: 36 97 82;
+    --color-fog: 243 244 244;
+    --color-paper: 249 249 249;
+    --color-muted: 95 99 104;
+    --color-line: 229 229 229;
+    --color-danger: 196 36 42;
+    --hx-btn-primary: #1d1f20;
+    --hx-btn-primary-ink: #ffffff;
+    --hx-switch-off: #c7c7cc;
+    --hx-switch-on: #34c759;
+    color-scheme: light;
+  }
+
   body {
     @apply font-sans antialiased;
+  }
+
+  input[type='checkbox'] {
+    accent-color: rgb(var(--color-moss));
+  }
+
+  /* Native form controls: dark open menus on Windows (not OS light popup). */
+  [data-theme='dark'] select option,
+  [data-theme='dark'] select optgroup {
+    background-color: rgb(var(--color-paper));
+    color: rgb(var(--color-ink));
+  }
+
+  /* The white logo marks need dark ground; flip them on the light theme. */
+  [data-theme='light'] .hx-logo {
+    filter: invert(1);
+  }
+
+  @keyframes softRise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hx-rise {
+    animation: softRise 0.45s ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hx-rise {
+      animation: none;
+    }
+    .btn-primary:active:not(:disabled),
+    .btn-danger:active:not(:disabled),
+    .btn-ghost:active:not(:disabled) {
+      transform: none;
+    }
   }
 }
 
 @layer components {
+  /* Helix primary button: ink-filled, paper text inverted per theme. */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 font-semibold text-black transition hover:bg-accent-muted disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-semibold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: var(--hx-btn-primary);
+    color: var(--hx-btn-primary-ink);
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: rgb(var(--color-danger));
+    color: var(--hx-btn-primary-ink);
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-surface-border bg-surface-raised px-4 py-2 text-neutral-200 transition hover:border-accent hover:text-white;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-surface-border bg-surface-raised px-4 py-2 text-ink/80 transition hover:border-accent hover:text-ink;
   }
 
+  /* Press feedback on interactive surfaces (Helix .hx-press). */
+  .btn-primary:active:not(:disabled),
+  .btn-danger:active:not(:disabled),
+  .btn-ghost:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Flat input: fog step on paper, focus = moss border, no glow. */
   .input-field {
-    @apply w-full rounded-lg border border-surface-border bg-surface-raised px-3 py-2 text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-accent;
+    @apply w-full rounded-lg border border-surface-border bg-surface-raised px-3 py-2 text-ink outline-none transition placeholder:text-muted focus:border-accent;
   }
 
   .select-field {
-    @apply w-full rounded-lg border border-surface-border bg-surface-raised px-3 py-2 text-neutral-100 outline-none transition focus:border-accent;
+    @apply w-full rounded-lg border border-surface-border bg-surface-raised px-3 py-2 text-ink outline-none transition focus:border-accent;
   }
 
   .select-compact {
@@ -35,7 +126,8 @@
 
   /* iOS-style switch: use on standalone checkboxes (table checkboxes stay plain). */
   .toggle-switch {
-    @apply relative inline-block h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border border-surface-border bg-surface-border align-middle transition-colors duration-200;
+    @apply relative inline-block h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full align-middle transition-colors duration-200;
+    background-color: var(--hx-switch-off);
   }
 
   .toggle-switch::after {
@@ -44,11 +136,11 @@
   }
 
   .toggle-switch:checked {
-    @apply border-accent bg-accent;
+    background-color: var(--hx-switch-on);
   }
 
   .toggle-switch:checked::after {
-    @apply bg-black;
+    @apply bg-white;
     transform: translateX(1.25rem);
   }
 
@@ -72,24 +164,25 @@
     }
   }
 
+  /* Flat surface: tone step or 1px edge, tight radius, no resting shadow. */
   .card {
-    @apply rounded-xl border border-surface-border bg-surface-raised p-6 shadow-lg;
+    @apply rounded-lg border border-surface-border bg-surface p-6;
   }
 
   .field-label {
-    @apply mb-1 block text-sm text-neutral-400;
+    @apply mb-1 block text-sm text-muted;
   }
 
   .field-hint {
-    @apply mt-1 text-xs text-neutral-500;
+    @apply mt-1 text-xs text-muted;
   }
 
   .section-title {
-    @apply text-base font-medium text-white;
+    @apply text-base font-medium text-ink;
   }
 
   .section-desc {
-    @apply mt-1 text-sm text-neutral-400;
+    @apply mt-1 text-sm text-muted;
   }
 
   .table-cell-truncate {
@@ -101,7 +194,7 @@
   }
 
   .markdown-preview :where(h1, h2, h3, h4) {
-    @apply mb-2 mt-4 font-semibold text-white first:mt-0;
+    @apply mb-2 mt-4 font-semibold text-ink first:mt-0;
   }
 
   .markdown-preview h1 {
@@ -133,7 +226,7 @@
   }
 
   .markdown-preview strong {
-    @apply font-semibold text-white;
+    @apply font-semibold text-ink;
   }
 
   .markdown-preview em {
@@ -141,11 +234,11 @@
   }
 
   .markdown-preview code {
-    @apply rounded bg-surface-raised px-1 py-0.5 font-mono text-sm text-accent;
+    @apply rounded bg-surface-raised px-1 py-0.5 font-geek text-sm text-ink;
   }
 
   .markdown-preview pre {
-    @apply mb-3 overflow-x-auto rounded-lg bg-surface-raised p-3;
+    @apply mb-3 overflow-x-auto rounded-lg border border-surface-border bg-surface-raised p-3;
   }
 
   .markdown-preview pre code {
@@ -153,7 +246,7 @@
   }
 
   .markdown-preview blockquote {
-    @apply mb-3 border-s-2 border-accent/50 ps-3 text-neutral-300;
+    @apply mb-3 border-s-2 border-accent/50 ps-3 text-ink/80;
   }
 
   .markdown-preview a {

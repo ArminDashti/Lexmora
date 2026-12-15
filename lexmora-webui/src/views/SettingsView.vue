@@ -4,6 +4,7 @@ import { api, clearAuth, isAdmin, type ApiKeyRecord, type CreditsInfo, type Open
 import Icon from '../components/Icon.vue'
 import LanguageSelect from '../components/LanguageSelect.vue'
 import { formatLocalDateTime } from '../utils/datetime'
+import { readThemePreference, setThemePreference, type ThemePreference } from '../utils/theme'
 import { useI18n } from '../i18n'
 import {
   ensureTransformNotificationPermission,
@@ -37,6 +38,11 @@ const error = ref('')
 const saved = ref(false)
 const transformNotify = ref(isTransformFinishedNotifyEnabled())
 const transformNotifyHint = ref('')
+const themePreference = ref<ThemePreference>(readThemePreference())
+
+function onThemeChange() {
+  setThemePreference(themePreference.value)
+}
 
 type SettingsSection = 'general' | 'api' | 'apikeys' | 'danger'
 
@@ -123,11 +129,11 @@ async function copyCreatedKey() {
 
 function sectionClass(id: SettingsSection) {
   if (activeSection.value === id) {
-    return id === 'danger' ? 'bg-red-600/20 text-red-400' : 'bg-accent/20 text-accent'
+    return id === 'danger' ? 'bg-danger/20 text-danger' : 'bg-accent/20 text-accent'
   }
   return id === 'danger'
-    ? 'text-red-400/80 hover:bg-red-600/10 hover:text-red-400'
-    : 'text-neutral-400 hover:bg-surface-border/50 hover:text-white'
+    ? 'text-danger/80 hover:bg-danger/10 hover:text-danger'
+    : 'text-muted hover:bg-surface-border/50 hover:text-ink'
 }
 
 const isOpenRouter = computed(() => apiProvider.value === 'openrouter')
@@ -334,14 +340,14 @@ onUnmounted(() => {
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold text-white">{{ t('settings.title') }}</h1>
-      <p class="mt-1 text-sm text-neutral-400">{{ t('settings.subtitle') }}</p>
+      <h1 class="text-2xl font-semibold text-ink">{{ t('settings.title') }}</h1>
+      <p class="mt-1 text-sm text-muted">{{ t('settings.subtitle') }}</p>
     </div>
 
-    <div v-if="loading" class="text-sm text-neutral-500">{{ t('common.loading') }}</div>
+    <div v-if="loading" class="text-sm text-muted">{{ t('common.loading') }}</div>
 
     <template v-else>
-      <p v-if="error" role="alert" class="text-sm text-red-400">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
 
       <div class="flex flex-col gap-6 md:flex-row md:items-start">
         <nav
@@ -362,7 +368,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-neutral-400 transition hover:bg-surface-border/50 hover:text-white"
+            class="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-muted transition hover:bg-surface-border/50 hover:text-ink"
             @click="logout"
           >
             <Icon name="logout" />
@@ -384,12 +390,27 @@ onUnmounted(() => {
           </div>
         </div>
 
+        <div>
+          <label class="field-label" for="settings-theme">{{ t('settings.theme') }}</label>
+          <select
+            id="settings-theme"
+            v-model="themePreference"
+            class="select-field"
+            :aria-label="t('settings.theme')"
+            @change="onThemeChange"
+          >
+            <option value="light">{{ t('theme.light') }}</option>
+            <option value="dark">{{ t('theme.dark') }}</option>
+            <option value="system">{{ t('theme.system') }}</option>
+          </select>
+        </div>
+
         <div v-if="transformNotificationSupported()" class="space-y-3 border-t border-surface-border pt-5">
           <div>
-            <h3 class="text-sm font-medium text-neutral-300">{{ t('settings.notificationsTitle') }}</h3>
+            <h3 class="text-sm font-medium text-ink/80">{{ t('settings.notificationsTitle') }}</h3>
             <p class="section-desc">{{ t('settings.notifyDesc') }}</p>
           </div>
-          <label class="flex cursor-pointer items-center gap-2 text-sm text-neutral-300">
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-ink/80">
             <input
               v-model="transformNotify"
               type="checkbox"
@@ -399,7 +420,7 @@ onUnmounted(() => {
             />
             <span>{{ t('settings.notifyLabel') }}</span>
           </label>
-          <p v-if="transformNotifyHint" class="text-xs text-neutral-100">{{ transformNotifyHint }}</p>
+          <p v-if="transformNotifyHint" class="text-xs text-ink">{{ transformNotifyHint }}</p>
         </div>
       </section>
 
@@ -465,14 +486,14 @@ onUnmounted(() => {
           />
           <p class="field-hint">
             {{ t('settings.selected') }}
-            <span class="text-neutral-300">{{ selectedModelLabel }}</span>
+            <span class="text-ink/80">{{ selectedModelLabel }}</span>
           </p>
           <p v-if="isOpenCodeGo" class="field-hint">{{ t('settings.saveKeyForModels') }}</p>
           <div
             v-if="hasModelSearch && showModelResults && (modelsLoading || modelResults.length)"
             class="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-surface-border bg-surface shadow-lg"
           >
-            <div v-if="modelsLoading" class="px-3 py-2 text-sm text-neutral-500">
+            <div v-if="modelsLoading" class="px-3 py-2 text-sm text-muted">
               {{ t('settings.searching') }}
             </div>
             <button
@@ -482,21 +503,21 @@ onUnmounted(() => {
               class="block w-full px-3 py-2 text-start text-sm hover:bg-accent/20"
               @mousedown.prevent="selectModel(m)"
             >
-              <span class="text-white">{{ m.name }}</span>
-              <span class="mt-0.5 block text-xs text-neutral-500">{{ m.id }}</span>
+              <span class="text-ink">{{ m.name }}</span>
+              <span class="mt-0.5 block text-xs text-muted">{{ m.id }}</span>
             </button>
           </div>
         </div>
 
         <div v-if="isOpenRouter" class="space-y-2 border-t border-surface-border pt-4">
-          <h3 class="text-sm font-medium text-neutral-300">{{ t('settings.creditsTitle') }}</h3>
-          <p v-if="creditsError" class="text-sm text-red-400">{{ creditsError }}</p>
+          <h3 class="text-sm font-medium text-ink/80">{{ t('settings.creditsTitle') }}</h3>
+          <p v-if="creditsError" class="text-sm text-danger">{{ creditsError }}</p>
           <template v-else-if="credits">
-            <p v-if="credits.remaining != null" class="text-sm text-white">
+            <p v-if="credits.remaining != null" class="text-sm text-ink">
               {{ t('settings.creditsRemaining') }}
               <span class="text-accent">{{ formatCredits(credits.remaining) }}</span>
             </p>
-            <p v-if="credits.source === 'credits'" class="text-xs text-neutral-500">
+            <p v-if="credits.source === 'credits'" class="text-xs text-muted">
               {{
                 t('settings.creditsPurchasedUsed', {
                   total: formatCredits(credits.total_credits),
@@ -504,7 +525,7 @@ onUnmounted(() => {
                 })
               }}
             </p>
-            <p v-else class="text-xs text-neutral-500">
+            <p v-else class="text-xs text-muted">
               {{ t('settings.keyUsage', { used: formatCredits(credits.usage) }) }}
               <span v-if="credits.limit_remaining != null">
                 {{
@@ -516,7 +537,7 @@ onUnmounted(() => {
               <span v-else>{{ t('settings.keyBalanceHint') }}</span>
             </p>
           </template>
-          <p v-else class="text-sm text-neutral-500">{{ t('settings.saveTokenForCredits') }}</p>
+          <p v-else class="text-sm text-muted">{{ t('settings.saveTokenForCredits') }}</p>
         </div>
 
         <div class="flex items-center gap-4 border-t border-surface-border pt-5">
@@ -524,7 +545,7 @@ onUnmounted(() => {
             <Icon name="save" />
             {{ saving ? t('common.saving') : t('settings.saveSettings') }}
           </button>
-          <span v-if="saved" role="status" class="text-sm text-neutral-100">{{
+          <span v-if="saved" role="status" class="text-sm text-ink">{{
             t('common.saved')
           }}</span>
         </div>
@@ -536,12 +557,12 @@ onUnmounted(() => {
           <p class="section-desc">{{ t('settings.apiKeysDesc') }}</p>
         </div>
 
-        <p v-if="keysError" role="alert" class="text-sm text-red-400">{{ keysError }}</p>
+        <p v-if="keysError" role="alert" class="text-sm text-danger">{{ keysError }}</p>
 
         <div v-if="createdApiKey" class="space-y-2 rounded-lg border border-accent/40 bg-accent/10 p-4">
-          <p class="text-sm font-medium text-white">{{ t('settings.apiKeyCreatedOnce') }}</p>
+          <p class="text-sm font-medium text-ink">{{ t('settings.apiKeyCreatedOnce') }}</p>
           <div class="flex flex-wrap items-center gap-2">
-            <code class="min-w-0 flex-1 break-all rounded bg-black/40 px-3 py-2 text-sm text-neutral-100">{{ createdApiKey }}</code>
+            <code class="min-w-0 flex-1 break-all rounded bg-surface px-3 py-2 text-sm text-ink">{{ createdApiKey }}</code>
             <button type="button" class="btn-primary" @click="copyCreatedKey">
               <Icon name="copy" />
               {{ createdKeyCopied ? t('transform.copied') : t('transform.copy') }}
@@ -569,18 +590,18 @@ onUnmounted(() => {
 
         <div class="space-y-2">
           <span class="field-label">{{ t('settings.apiKeyBaseUrl') }}</span>
-          <code class="block break-all rounded bg-black/40 px-3 py-2 text-sm text-neutral-100">{{ apiBase }}</code>
+          <code class="block break-all rounded bg-surface px-3 py-2 text-sm text-ink">{{ apiBase }}</code>
           <span class="field-label">{{ t('settings.apiKeyExample') }}</span>
-          <pre class="overflow-x-auto rounded bg-black/40 px-3 py-2 text-xs leading-relaxed text-neutral-100">{{ curlExample }}</pre>
+          <pre class="overflow-x-auto rounded bg-surface px-3 py-2 text-xs leading-relaxed text-ink">{{ curlExample }}</pre>
         </div>
 
-        <div v-if="keysLoading" class="text-sm text-neutral-500">{{ t('common.loading') }}</div>
-        <p v-else-if="!apiKeys.length" class="text-sm text-neutral-400">{{ t('settings.apiKeysEmpty') }}</p>
+        <div v-if="keysLoading" class="text-sm text-muted">{{ t('common.loading') }}</div>
+        <p v-else-if="!apiKeys.length" class="text-sm text-muted">{{ t('settings.apiKeysEmpty') }}</p>
         <ul v-else class="divide-y divide-surface-border">
           <li v-for="key in apiKeys" :key="key.id" class="flex flex-wrap items-center gap-3 py-3">
             <div class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-medium text-white">{{ key.name || key.key_prefix }}</span>
-              <span class="block text-xs text-neutral-500">
+              <span class="block truncate text-sm font-medium text-ink">{{ key.name || key.key_prefix }}</span>
+              <span class="block text-xs text-muted">
                 <code>{{ key.key_prefix }}…</code>
                 · {{ t('settings.apiKeyCreated') }} {{ formatLocalDateTime(key.created_at) }}
                 · {{ t('settings.apiKeyLastUsed') }}
@@ -595,9 +616,9 @@ onUnmounted(() => {
         </ul>
       </section>
 
-      <section v-show="activeSection === 'danger'" class="card space-y-3 border-red-900/50">
+      <section v-show="activeSection === 'danger'" class="card space-y-3 border-danger/50">
         <div>
-          <h2 class="text-base font-medium text-red-400">{{ t('settings.dangerTitle') }}</h2>
+          <h2 class="text-base font-medium text-danger">{{ t('settings.dangerTitle') }}</h2>
           <p class="section-desc">{{ t('settings.dangerDesc') }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">

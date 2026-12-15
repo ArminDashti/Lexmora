@@ -4,8 +4,10 @@ import App from './App.vue'
 import router from './router'
 import { registerSW } from 'virtual:pwa-register'
 import './i18n'
+import { initTheme } from './utils/theme'
 import './style.css'
 
+initTheme()
 registerSW({ immediate: true })
 
 createApp(App).use(createPinia()).use(router).mount('#app')

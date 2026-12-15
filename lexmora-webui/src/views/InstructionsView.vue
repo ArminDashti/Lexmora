@@ -76,7 +76,7 @@ watch(instructionKey, load, { immediate: true })
 <template>
   <div class="space-y-6">
     <div v-if="!hasContext" class="card space-y-3">
-      <p class="text-neutral-300">
+      <p class="text-ink/80">
         {{ t('instructions.intro') }}
       </p>
       <RouterLink to="/transform" class="btn-ghost inline-block text-sm">{{
@@ -86,13 +86,13 @@ watch(instructionKey, load, { immediate: true })
 
     <div v-else class="card space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-medium text-white">{{ instructionKeyFilename(instructionKey!) }}</h2>
+        <h2 class="font-medium text-ink">{{ instructionKeyFilename(instructionKey!) }}</h2>
         <RouterLink to="/transform" class="btn-ghost text-sm">{{
           t('instructions.back')
         }}</RouterLink>
       </div>
 
-      <div v-if="loading" class="text-sm text-neutral-500">{{ t('common.loading') }}</div>
+      <div v-if="loading" class="text-sm text-muted">{{ t('common.loading') }}</div>
 
       <template v-else>
         <textarea
@@ -107,8 +107,8 @@ watch(instructionKey, load, { immediate: true })
             <Icon name="save" />
             {{ saving ? t('common.saving') : t('instructions.save') }}
           </button>
-          <span v-if="saved" class="text-sm text-neutral-100">{{ t('common.saved') }}</span>
-          <span v-if="error" class="text-sm text-red-400">{{ error }}</span>
+          <span v-if="saved" class="text-sm text-ink">{{ t('common.saved') }}</span>
+          <span v-if="error" class="text-sm text-danger">{{ error }}</span>
         </div>
       </template>
     </div>

@@ -22,42 +22,42 @@ const localDate = computed(() =>
     <div class="card max-h-[90vh] w-full max-w-2xl overflow-y-auto">
       <div class="mb-4 flex items-start justify-between">
         <div>
-          <h3 class="text-lg font-semibold text-white">{{ t('modal.details') }}</h3>
-          <p class="text-sm text-neutral-400">{{ localDate }}</p>
+          <h3 class="text-lg font-semibold text-ink">{{ t('modal.details') }}</h3>
+          <p class="text-sm text-muted">{{ localDate }}</p>
         </div>
-        <button class="inline-flex text-neutral-400 hover:text-white" @click="$emit('close')">
+        <button class="inline-flex text-muted hover:text-ink" @click="$emit('close')">
           <Icon name="close" />
         </button>
       </div>
 
       <dl class="space-y-4 text-sm">
         <div>
-          <dt class="text-neutral-500">{{ t('common.type') }}</dt>
-          <dd class="text-white">{{ item.type_display }}</dd>
+          <dt class="text-muted">{{ t('common.type') }}</dt>
+          <dd class="text-ink">{{ item.type_display }}</dd>
         </div>
         <div>
-          <dt class="text-neutral-500">Mode</dt>
-          <dd class="text-white">{{ item.mode || '—' }}</dd>
+          <dt class="text-muted">Mode</dt>
+          <dd class="text-ink">{{ item.mode || '—' }}</dd>
         </div>
         <div v-if="isAdmin()">
-          <dt class="text-neutral-500">{{ t('common.model') }}</dt>
-          <dd class="text-white">{{ item.model }}</dd>
+          <dt class="text-muted">{{ t('common.model') }}</dt>
+          <dd class="text-ink">{{ item.model }}</dd>
         </div>
         <div v-if="isAdmin()">
-          <dt class="text-neutral-500">{{ t('modal.instruction') }}</dt>
-          <dd class="text-white">{{ item.instruction_key }}</dd>
+          <dt class="text-muted">{{ t('modal.instruction') }}</dt>
+          <dd class="text-ink">{{ item.instruction_key }}</dd>
         </div>
         <div>
-          <dt class="text-neutral-500">{{ t('common.input') }}</dt>
+          <dt class="text-muted">{{ t('common.input') }}</dt>
           <dd
-            class="whitespace-pre-wrap rounded-lg border border-surface-border bg-surface p-3 text-neutral-100"
+            class="whitespace-pre-wrap rounded-lg border border-surface-border bg-surface p-3 text-ink"
             :dir="textDir(item.input_text)"
           >
             {{ item.input_text }}
           </dd>
         </div>
         <div>
-          <dt class="text-neutral-500">{{ t('common.result') }}</dt>
+          <dt class="text-muted">{{ t('common.result') }}</dt>
           <dd>
             <MarkdownPreview :content="item.result_text" />
           </dd>

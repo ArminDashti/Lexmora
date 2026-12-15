@@ -90,14 +90,14 @@ function restart() {
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold text-white">{{ t('quiz.title') }}</h1>
+      <h1 class="text-2xl font-semibold text-ink">{{ t('quiz.title') }}</h1>
     </div>
 
-    <div v-if="error" class="text-sm text-red-400">{{ error }}</div>
+    <div v-if="error" class="text-sm text-danger">{{ error }}</div>
 
     <div v-if="phase === 'setup'" class="card space-y-5">
       <div class="w-full max-w-[12rem]">
-        <label class="mb-1 block text-sm text-neutral-400">{{ t('quiz.countLabel') }}</label>
+        <label class="mb-1 block text-sm text-muted">{{ t('quiz.countLabel') }}</label>
         <input
           v-model.number="count"
           type="number"
@@ -114,26 +114,26 @@ function restart() {
     </div>
 
     <div v-else-if="phase === 'play' && current" class="card space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-400">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <span>{{ t('quiz.questionOf', { current: index + 1, total: questions.length }) }}</span>
         <span>{{ current.type_display }}</span>
       </div>
 
       <div>
-        <p class="mb-1 text-xs uppercase tracking-wide text-neutral-500">{{ t('quiz.english') }}</p>
-        <div class="rounded-lg border border-surface-border bg-surface p-4 text-neutral-100 whitespace-pre-wrap">
+        <p class="mb-1 text-xs uppercase tracking-wide text-muted">{{ t('quiz.english') }}</p>
+        <div class="rounded-lg border border-surface-border bg-surface p-4 text-ink whitespace-pre-wrap">
           {{ current.prompt }}
         </div>
       </div>
 
       <div>
-        <p class="mb-1 text-xs uppercase tracking-wide text-neutral-500">{{ t('quiz.persian') }}</p>
+        <p class="mb-1 text-xs uppercase tracking-wide text-muted">{{ t('quiz.persian') }}</p>
         <div
           class="rounded-lg border p-4 whitespace-pre-wrap min-h-[3.5rem]"
           :class="
             revealed
-              ? 'border-neutral-500/40 bg-neutral-500/10 text-neutral-100'
-              : 'border-surface-border bg-surface text-neutral-500'
+              ? 'border-accent bg-surface-raised text-ink'
+              : 'border-surface-border bg-surface text-muted'
           "
           dir="rtl"
         >
@@ -144,7 +144,7 @@ function restart() {
       <div class="flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
-          class="inline-flex items-center gap-2 rounded-lg border border-red-500/50 px-4 py-2 text-sm text-red-300 transition hover:border-red-400 hover:bg-red-500/10"
+          class="inline-flex items-center gap-2 rounded-lg border border-danger/50 px-4 py-2 text-sm text-danger transition hover:border-danger hover:bg-danger/10"
           :disabled="deleting"
           @click="deleteCurrent"
         >
@@ -159,7 +159,7 @@ function restart() {
     </div>
 
     <div v-else-if="phase === 'done'" class="card space-y-5 text-center">
-      <h2 class="text-xl font-semibold text-white">{{ t('quiz.complete') }}</h2>
+      <h2 class="text-xl font-semibold text-ink">{{ t('quiz.complete') }}</h2>
       <button type="button" class="btn-primary" @click="restart">
         <Icon name="restart" />
         {{ t('quiz.restart') }}

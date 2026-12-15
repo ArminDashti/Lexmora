@@ -30,6 +30,10 @@ const en: Record<string, string> = {
   'nav.expandSidebar': 'Expand sidebar',
 
   'language.label': 'Language',
+  'settings.theme': 'Theme',
+  'theme.light': 'Light theme',
+  'theme.dark': 'Dark theme',
+  'theme.system': 'System theme',
 
   'login.title': 'Sign in to continue',
   'login.username': 'Email or username',
@@ -332,6 +336,10 @@ const fa: Record<string, string> = {
   'nav.expandSidebar': 'بازکردن منو',
 
   'language.label': 'زبان',
+  'settings.theme': 'پوسته',
+  'theme.light': 'پوسته روشن',
+  'theme.dark': 'پوسته تیره',
+  'theme.system': 'پوسته سیستم',
 
   'login.title': 'برای ادامه وارد شوید',
   'login.username': 'ایمیل یا نام کاربری',
