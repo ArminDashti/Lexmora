@@ -1,33 +1,19 @@
 ---
-description: Bootstrap admin login for Lexmora (env ADMIN_EMAIL / ADMIN_PASSWORD, seeded by EnsureAdminUser)
+description: Default login account for every api-webui app (username armin)
 alwaysApply: true
-metadata:
-  version: 1.1.0
-  author: "Armin Dashti"
-  category: auth
-  tags: [login, seed, lexmora]
-  last_updated: "2026-12-15 10:47:00"
 ---
 
-# Default login — Lexmora
+# Default user/pass for api-webui apps
 
-The bootstrap admin is seeded at API startup by `EnsureAdminUser`
-(`internal/service/auth.go`, wired in `cmd/server/main.go`) from env vars
-(`internal/config/config.go`):
+For every **api** / **webui** app that has login (seed, migrate, bootstrap, demo, or local auth setup):
 
-| Env var | Local default |
-|---------|---------------|
-| `ADMIN_EMAIL` | `admin@lexmora.local` |
-| `ADMIN_PASSWORD` | `admin@lexmora.local` (local/demo only — override in any real deployment) |
-| `ADMIN_FIRST_NAME` / `ADMIN_LAST_NAME` | `admin` / `admin` |
+| Field | Value |
+|-------|-------|
+| Username | `armin` |
+| Password | `dopadopa123` |
 
 ## Requirements
 
-1. Sign in with the email + password from the env above; do not invent another
-   username/password and do not hardcode credentials in code, rules, or docs.
-2. `EnsureAdminUser` creates the account only when missing and **never overwrites**
-   an existing one — changing `ADMIN_PASSWORD` later does not reset a changed password.
-3. For local/demo setups, ensure this account exists and can sign in before handing
-   the app over for testing.
-4. Never commit a real password. Record only env-var names (as here), never values
-   used outside local demo.
+1. Ensure this account exists and can sign in successfully.
+2. Use these credentials when creating, seeding, or resetting the default login user.
+3. Do not invent a different default username/password for local or demo login unless the user explicitly overrides this rule.

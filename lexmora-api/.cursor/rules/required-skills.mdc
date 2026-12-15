@@ -1,37 +1,15 @@
 ---
 description: >-
-  Index of required skills/rules for lexmora-api — which skill to load for which task (GitNexus, SQLite deps, database, restart, login seed)
+  
 globs:
 alwaysApply: false
 metadata:
-  version: 1.1.0
+  version: 1.0.0
   author: "Armin Dashti"
-  category: skills
-  tags: [skills, index]
-  last_updated: "2026-12-15 10:47:00"
+  category: 
+  tags: []
+  last_updated: "2026-08-01 14:51:20"
   uuid: 31db2ebc-75e6-4cd3-b0ea-1393f6a82ae0
 ---
 
-# Required skills — lexmora-api
-
-Load the skill that matches the task **before** starting it. All skills below are
-tracked in this repo under `.cursor/rules/` (plus generated GitNexus skills).
-
-| Task | Skill / rule to follow |
-|------|------------------------|
-| Understand architecture, trace a flow, find callers | GitNexus first: `query` / `context` (MCP) or `node .gitnexus/run.cjs query|context …` — see the table in repo-root `AGENTS.md`. Generated skill files: `.claude/skills/gitnexus-*/SKILL.md` (regenerate with `node .gitnexus/run.cjs analyze` if missing). |
-| Blast radius before editing any Go symbol | GitNexus `impact` upstream (see `AGENTS.md`); treat `risk: UNKNOWN` as unresolved, confirm with text search. |
-| Any change here (`internal/`, `cmd/`, `migrations/`, config, deps) | `ponytail.mdc` — smallest complete change, reuse first. |
-| DB work: SQLite path, migrations, safe `UPDATE`/`DELETE` | `database.mdc` |
-| Touching `go.mod` / `go.sum` / SQLite driver pins | `learned/sqlite-go-deps.mdc` (keep `go 1.22.0`; never `go get …@latest` blindly) |
-| After a server-affecting change | `restart-api-when-needed.mdc` (air or `go run ./cmd/server`, port `8080`) |
-| Seeding/resetting the login account | `user-pass-default.mdc` (env-based: `ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
-| Post-feature retrospective (only when asked) | `reflection-intermediate.mdc` |
-
-## Notes
-
-- There is **no** `.cursor/skills/` directory in this repo — agent guidance lives in
-  `.cursor/rules/`. Do not reference skill paths that do not exist; if a referenced
-  skill is missing on disk, regenerate it or fix the reference in the same change.
-- Never write secret values (passwords, tokens, connection strings) into a rule or
-  skill file — record only the env-var name or config location.
+# required-skills

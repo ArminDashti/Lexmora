@@ -24,6 +24,6 @@ Restart without waiting to be asked when any of these is true:
 
 ## How
 
-1. Reuse this project's existing local run path, from `lexmora-api/`: `air` (see `.air.toml`, builds `./cmd/server`) or `go run ./cmd/server`; Docker-local via `run-on-docker-local.ps1`. Run from `lexmora-api/` so `file://migrations` resolves (see `database.mdc`).
-2. Stop only this project's local API process, then start it again on the same port (`PORT`, default `8080`).
-3. Confirm it is listening (e.g. the port accepts connections / health of the changed route) before you tell the user the change is live.
+1. Reuse this project's existing local run path (watch command, `air`, `uvicorn --reload`, `runserver`, or the command already in the terminal).
+2. Stop only this project's local API process, then start it again on the same safe port it was using.
+3. Confirm it is listening before you tell the user the change is live.

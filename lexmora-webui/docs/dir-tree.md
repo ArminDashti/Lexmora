@@ -9,13 +9,8 @@ lexmora-webui/
 │       ├── run-on-docker-server.ps1    # Remote SSH deploy (YAML-only)
 │       └── run-on-docker-server.yaml   # Remote deploy config (ssh + api_host)
 ├── .cursor/
-│   └── rules/                          # Agent rules/skills (required-skills.mdc is the index)
-│       ├── required-skills.mdc         # Which skill to load for which task
-│       ├── ponytail.mdc                # Smallest-complete-change discipline
-│       ├── reflection-intermediate.mdc # Post-feature retrospective (on request)
-│       └── user-pass-default.mdc       # Bootstrap login (ADMIN_EMAIL/ADMIN_PASSWORD env)
-│   # NOTE: no .cursor/skills/ dir exists; .armin/docker-scripts above are
-│   # gitignored machine-local scripts, not a tracked skill.
+│   └── skills/
+│       └── docker-deploy/              # Skill that owns .armin/docker-scripts
 ├── .docker/
 │   └── stack.manifest.json             # Docker image tags and ports
 ├── docs/
