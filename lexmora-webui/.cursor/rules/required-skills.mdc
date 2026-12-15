@@ -1,15 +1,35 @@
 ---
 description: >-
-  
+  Index of required skills/rules for lexmora-webui — which skill to load for which task (GitNexus, Docker deploy, login seed)
 globs:
 alwaysApply: false
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: "Armin Dashti"
-  category: 
-  tags: []
-  last_updated: "2026-08-01 14:51:20"
+  category: skills
+  tags: [skills, index]
+  last_updated: "2026-12-15 10:47:00"
   uuid: 31db2ebc-75e6-4cd3-b0ea-1393f6a82ae0
 ---
 
-# required-skills
+# Required skills — lexmora-webui
+
+Load the skill that matches the task **before** starting it. All skills below are
+tracked in this repo under `.cursor/rules/` (plus generated GitNexus skills).
+
+| Task | Skill / rule to follow |
+|------|------------------------|
+| Understand architecture, trace a flow, find callers | GitNexus first: `query` / `context` (MCP) or `node .gitnexus/run.cjs query|context …` from the repo root — see the table in repo-root `AGENTS.md`. Generated skill files: `.claude/skills/gitnexus-*/SKILL.md` (regenerate with `node .gitnexus/run.cjs analyze` if missing). |
+| Blast radius before editing any symbol | GitNexus `impact` upstream (see `AGENTS.md`); treat `risk: UNKNOWN` as unresolved, confirm with text search. |
+| Any change here (`src/`, config, build) | `ponytail.mdc` — smallest complete change, reuse first. |
+| Docker build/deploy | `.docker/stack.manifest.json` + `Dockerfile` / `docker-compose.yml`; local scripts are `.armin/docker-scripts/` (gitignored, machine-local — not a tracked skill). Env mapping contract: compose uses `WEB_IMAGE_TAG` / `WEB_PUBLISH_PORT` (see `docs/suggestion/suggestion1.md`). |
+| Seeding/resetting the login account | `user-pass-default.mdc` (env-based: `ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
+| Post-feature retrospective (only when asked) | `reflection-intermediate.mdc` |
+
+## Notes
+
+- There is **no** `.cursor/skills/docker-deploy/` in this repo (older docs claimed one).
+  Agent guidance lives in `.cursor/rules/`; deploy scripts live in gitignored `.armin/`.
+  Do not reference skill paths that do not exist; fix the reference in the same change.
+- Never write secret values (passwords, tokens, connection strings) into a rule or
+  skill file — record only the env-var name or config location.
