@@ -64,6 +64,9 @@ async function react(value: number) {
       </button>
     </div>
 
-    <p v-if="error" class="mt-2 text-sm text-danger">{{ error }}</p>
+    <p v-if="error" class="mt-2 flex items-center gap-1.5 text-sm text-danger" role="alert">
+      <Icon name="alert" />
+      {{ error }}
+    </p>
   </div>
 </template>

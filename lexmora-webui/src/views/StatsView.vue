@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { api, type StatsResponse } from '../api/client'
+import Icon from '../components/Icon.vue'
 import { useI18n } from '../i18n'
 
 const { t } = useI18n()
@@ -34,8 +35,19 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6">
-    <div v-if="loading" class="text-muted">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="text-danger">{{ error }}</div>
+    <h1 class="page-title">
+      <span class="page-title-icon" aria-hidden="true"><Icon name="stats" class="h-5 w-5" /></span>
+      {{ t('nav.stats') }}
+    </h1>
+
+    <div v-if="loading" class="flex items-center gap-2 text-muted">
+      <Icon name="loader" class="animate-spin" />
+      {{ t('common.loading') }}
+    </div>
+    <div v-else-if="error" class="flex items-center gap-1.5 text-danger" role="alert">
+      <Icon name="alert" />
+      {{ error }}
+    </div>
 
     <div v-else-if="stats" class="card overflow-x-auto p-0">
       <table class="w-full text-start text-sm">

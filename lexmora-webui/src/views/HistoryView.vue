@@ -182,9 +182,9 @@ async function removeChecked() {
   await load()
 }
 
-function sortIcon(column: string) {
-  if (sortBy.value !== column) return '↕'
-  return sortOrder.value === 'asc' ? '↑' : '↓'
+function sortIcon(column: string): 'sort' | 'arrowUp' | 'arrowDown' {
+  if (sortBy.value !== column) return 'sort'
+  return sortOrder.value === 'asc' ? 'arrowUp' : 'arrowDown'
 }
 
 function clearFilters() {
@@ -212,7 +212,15 @@ onUnmounted(() => {
 
 <template>
   <div class="space-y-6">
-    <div v-if="error" class="text-sm text-danger">{{ error }}</div>
+    <h1 class="page-title">
+      <span class="page-title-icon" aria-hidden="true"><Icon name="history" class="h-5 w-5" /></span>
+      {{ t('nav.history') }}
+    </h1>
+
+    <div v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+      <Icon name="alert" />
+      {{ error }}
+    </div>
 
     <div class="card flex flex-wrap items-end gap-3">
       <template v-if="showFilterFields">
@@ -225,7 +233,7 @@ onUnmounted(() => {
               @click="typeMenuOpen = !typeMenuOpen"
             >
               <span class="truncate">{{ typeFilterLabel }}</span>
-              <span class="text-muted">▾</span>
+              <Icon name="chevronDown" class="text-muted" />
             </button>
             <div
               v-if="typeMenuOpen"
@@ -255,7 +263,10 @@ onUnmounted(() => {
             </div>
           </div>
           <div class="min-w-0 flex-1">
-            <label class="mb-1 block text-sm text-muted">{{ t('history.from') }}</label>
+            <label class="mb-1 flex items-center gap-1.5 text-sm text-muted">
+              <Icon name="calendar" />
+              {{ t('history.from') }}
+            </label>
             <input
               v-model="fromDate"
               type="date"
@@ -264,7 +275,10 @@ onUnmounted(() => {
             />
           </div>
           <div class="min-w-0 flex-1">
-            <label class="mb-1 block text-sm text-muted">{{ t('history.to') }}</label>
+            <label class="mb-1 flex items-center gap-1.5 text-sm text-muted">
+              <Icon name="calendar" />
+              {{ t('history.to') }}
+            </label>
             <input
               v-model="toDate"
               type="date"
@@ -320,10 +334,16 @@ onUnmounted(() => {
                 />
               </th>
               <th class="cursor-pointer px-4 py-3 hover:text-ink" @click="toggleSort('type')">
-                {{ t('common.type') }} {{ sortIcon('type') }}
+                <span class="inline-flex items-center gap-1">
+                  {{ t('common.type') }}
+                  <Icon :name="sortIcon('type')" class="h-3.5 w-3.5" />
+                </span>
               </th>
               <th class="cursor-pointer px-4 py-3 hover:text-ink" @click="toggleSort('mode')">
-                {{ t('transform.mode') }} {{ sortIcon('mode') }}
+                <span class="inline-flex items-center gap-1">
+                  {{ t('transform.mode') }}
+                  <Icon :name="sortIcon('mode')" class="h-3.5 w-3.5" />
+                </span>
               </th>
               <th class="px-4 py-3">{{ t('common.input') }}</th>
               <th v-if="showResultColumn" class="px-4 py-3">{{ t('common.result') }}</th>
@@ -332,10 +352,16 @@ onUnmounted(() => {
                 class="cursor-pointer px-4 py-3 hover:text-ink"
                 @click="toggleSort('model')"
               >
-                {{ t('common.model') }} {{ sortIcon('model') }}
+                <span class="inline-flex items-center gap-1">
+                  {{ t('common.model') }}
+                  <Icon :name="sortIcon('model')" class="h-3.5 w-3.5" />
+                </span>
               </th>
               <th class="cursor-pointer px-4 py-3 hover:text-ink" @click="toggleSort('datetime')">
-                {{ t('history.datetime') }} {{ sortIcon('datetime') }}
+                <span class="inline-flex items-center gap-1">
+                  {{ t('history.datetime') }}
+                  <Icon :name="sortIcon('datetime')" class="h-3.5 w-3.5" />
+                </span>
               </th>
               <th class="px-4 py-3">{{ t('feedback.title') }}</th>
               <th class="px-4 py-3"></th>
@@ -344,12 +370,18 @@ onUnmounted(() => {
           <tbody>
             <tr v-if="loading">
               <td :colspan="tableColspan" class="px-4 py-8 text-center text-muted">
-                {{ t('common.loading') }}
+                <span class="inline-flex items-center gap-2">
+                  <Icon name="loader" class="animate-spin" />
+                  {{ t('common.loading') }}
+                </span>
               </td>
             </tr>
             <tr v-else-if="items.length === 0">
               <td :colspan="tableColspan" class="px-4 py-8 text-center text-muted">
-                {{ t('history.noHistory') }}
+                <span class="flex flex-col items-center gap-2">
+                  <Icon name="history" class="h-8 w-8 opacity-60" />
+                  {{ t('history.noHistory') }}
+                </span>
               </td>
             </tr>
             <tr

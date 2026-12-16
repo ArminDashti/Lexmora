@@ -75,24 +75,38 @@ watch(instructionKey, load, { immediate: true })
 
 <template>
   <div class="space-y-6">
+    <h1 class="page-title">
+      <span class="page-title-icon" aria-hidden="true"><Icon name="instruction" class="h-5 w-5" /></span>
+      {{ t('transform.instruction') }}
+    </h1>
+
     <div v-if="!hasContext" class="card space-y-3">
-      <p class="text-ink/80">
-        {{ t('instructions.intro') }}
+      <p class="flex items-start gap-2.5 text-ink/80">
+        <Icon name="info" class="mt-0.5 text-accent" />
+        <span>{{ t('instructions.intro') }}</span>
       </p>
-      <RouterLink to="/transform" class="btn-ghost inline-block text-sm">{{
-        t('instructions.back')
-      }}</RouterLink>
+      <RouterLink to="/transform" class="btn-ghost inline-flex text-sm">
+        <Icon name="prev" />
+        {{ t('instructions.back') }}
+      </RouterLink>
     </div>
 
     <div v-else class="card space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-medium text-ink">{{ instructionKeyFilename(instructionKey!) }}</h2>
-        <RouterLink to="/transform" class="btn-ghost text-sm">{{
-          t('instructions.back')
-        }}</RouterLink>
+        <h2 class="flex items-center gap-2 font-medium text-ink">
+          <Icon name="instruction" class="text-accent" />
+          {{ instructionKeyFilename(instructionKey!) }}
+        </h2>
+        <RouterLink to="/transform" class="btn-ghost text-sm">
+          <Icon name="prev" />
+          {{ t('instructions.back') }}
+        </RouterLink>
       </div>
 
-      <div v-if="loading" class="text-sm text-muted">{{ t('common.loading') }}</div>
+      <div v-if="loading" class="flex items-center gap-2 text-sm text-muted">
+        <Icon name="loader" class="animate-spin" />
+        {{ t('common.loading') }}
+      </div>
 
       <template v-else>
         <textarea
@@ -107,8 +121,14 @@ watch(instructionKey, load, { immediate: true })
             <Icon name="save" />
             {{ saving ? t('common.saving') : t('instructions.save') }}
           </button>
-          <span v-if="saved" class="text-sm text-ink">{{ t('common.saved') }}</span>
-          <span v-if="error" class="text-sm text-danger">{{ error }}</span>
+          <span v-if="saved" class="inline-flex items-center gap-1.5 text-sm text-ink" role="status">
+            <Icon name="check" class="text-accent" />
+            {{ t('common.saved') }}
+          </span>
+          <span v-if="error" class="inline-flex items-center gap-1.5 text-sm text-danger" role="alert">
+            <Icon name="alert" />
+            {{ error }}
+          </span>
         </div>
       </template>
     </div>

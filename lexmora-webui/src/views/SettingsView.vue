@@ -340,14 +340,23 @@ onUnmounted(() => {
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold text-ink">{{ t('settings.title') }}</h1>
+      <h1 class="page-title">
+        <span class="page-title-icon" aria-hidden="true"><Icon name="settings" class="h-5 w-5" /></span>
+        {{ t('settings.title') }}
+      </h1>
       <p class="mt-1 text-sm text-muted">{{ t('settings.subtitle') }}</p>
     </div>
 
-    <div v-if="loading" class="text-sm text-muted">{{ t('common.loading') }}</div>
+    <div v-if="loading" class="flex items-center gap-2 text-sm text-muted">
+      <Icon name="loader" class="animate-spin" />
+      {{ t('common.loading') }}
+    </div>
 
     <template v-else>
-      <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
+      <p v-if="error" role="alert" class="flex items-center gap-1.5 text-sm text-danger">
+        <Icon name="alert" />
+        {{ error }}
+      </p>
 
       <div class="flex flex-col gap-6 md:flex-row md:items-start">
         <nav
@@ -379,19 +388,28 @@ onUnmounted(() => {
         <div class="min-w-0 flex-1 space-y-6">
       <section v-show="activeSection === 'general'" class="card space-y-5">
         <div>
-          <h2 class="section-title">{{ t('settings.generalTitle') }}</h2>
+          <h2 class="section-title flex items-center gap-2">
+            <Icon name="settings" class="text-accent" />
+            {{ t('settings.generalTitle') }}
+          </h2>
           <p class="section-desc">{{ t('settings.generalDesc') }}</p>
         </div>
 
         <div>
-          <span class="field-label">{{ t('language.label') }}</span>
+          <span class="field-label flex items-center gap-1.5">
+            <Icon name="globe" />
+            {{ t('language.label') }}
+          </span>
           <div class="[&_select]:w-full">
             <LanguageSelect />
           </div>
         </div>
 
         <div>
-          <label class="field-label" for="settings-theme">{{ t('settings.theme') }}</label>
+          <label class="field-label flex items-center gap-1.5" for="settings-theme">
+            <Icon name="sun" />
+            {{ t('settings.theme') }}
+          </label>
           <select
             id="settings-theme"
             v-model="themePreference"
@@ -407,7 +425,10 @@ onUnmounted(() => {
 
         <div v-if="transformNotificationSupported()" class="space-y-3 border-t border-surface-border pt-5">
           <div>
-            <h3 class="text-sm font-medium text-ink/80">{{ t('settings.notificationsTitle') }}</h3>
+            <h3 class="flex items-center gap-2 text-sm font-medium text-ink/80">
+              <Icon name="bell" class="text-accent" />
+              {{ t('settings.notificationsTitle') }}
+            </h3>
             <p class="section-desc">{{ t('settings.notifyDesc') }}</p>
           </div>
           <label class="flex cursor-pointer items-center gap-2 text-sm text-ink/80">
@@ -426,7 +447,10 @@ onUnmounted(() => {
 
       <form v-show="activeSection === 'api'" class="card space-y-5" @submit.prevent="save">
         <div>
-          <h2 class="section-title">{{ t('settings.apiTitle') }}</h2>
+          <h2 class="section-title flex items-center gap-2">
+            <Icon name="key" class="text-accent" />
+            {{ t('settings.apiTitle') }}
+          </h2>
           <p class="section-desc">{{ t('settings.apiDesc') }}</p>
         </div>
 
@@ -510,8 +534,14 @@ onUnmounted(() => {
         </div>
 
         <div v-if="isOpenRouter" class="space-y-2 border-t border-surface-border pt-4">
-          <h3 class="text-sm font-medium text-ink/80">{{ t('settings.creditsTitle') }}</h3>
-          <p v-if="creditsError" class="text-sm text-danger">{{ creditsError }}</p>
+          <h3 class="flex items-center gap-2 text-sm font-medium text-ink/80">
+            <Icon name="info" class="text-accent" />
+            {{ t('settings.creditsTitle') }}
+          </h3>
+          <p v-if="creditsError" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+            <Icon name="alert" />
+            {{ creditsError }}
+          </p>
           <template v-else-if="credits">
             <p v-if="credits.remaining != null" class="text-sm text-ink">
               {{ t('settings.creditsRemaining') }}
@@ -545,19 +575,26 @@ onUnmounted(() => {
             <Icon name="save" />
             {{ saving ? t('common.saving') : t('settings.saveSettings') }}
           </button>
-          <span v-if="saved" role="status" class="text-sm text-ink">{{
-            t('common.saved')
-          }}</span>
+          <span v-if="saved" role="status" class="inline-flex items-center gap-1.5 text-sm text-ink">
+            <Icon name="check" class="text-accent" />
+            {{ t('common.saved') }}
+          </span>
         </div>
       </form>
 
       <section v-show="activeSection === 'apikeys'" class="card space-y-5">
         <div>
-          <h2 class="section-title">{{ t('settings.apiKeysTitle') }}</h2>
+          <h2 class="section-title flex items-center gap-2">
+            <Icon name="key" class="text-accent" />
+            {{ t('settings.apiKeysTitle') }}
+          </h2>
           <p class="section-desc">{{ t('settings.apiKeysDesc') }}</p>
         </div>
 
-        <p v-if="keysError" role="alert" class="text-sm text-danger">{{ keysError }}</p>
+        <p v-if="keysError" role="alert" class="flex items-center gap-1.5 text-sm text-danger">
+          <Icon name="alert" />
+          {{ keysError }}
+        </p>
 
         <div v-if="createdApiKey" class="space-y-2 rounded-lg border border-accent/40 bg-accent/10 p-4">
           <p class="text-sm font-medium text-ink">{{ t('settings.apiKeyCreatedOnce') }}</p>
@@ -595,8 +632,14 @@ onUnmounted(() => {
           <pre class="overflow-x-auto rounded bg-surface px-3 py-2 text-xs leading-relaxed text-ink">{{ curlExample }}</pre>
         </div>
 
-        <div v-if="keysLoading" class="text-sm text-muted">{{ t('common.loading') }}</div>
-        <p v-else-if="!apiKeys.length" class="text-sm text-muted">{{ t('settings.apiKeysEmpty') }}</p>
+        <div v-if="keysLoading" class="flex items-center gap-2 text-sm text-muted">
+          <Icon name="loader" class="animate-spin" />
+          {{ t('common.loading') }}
+        </div>
+        <p v-else-if="!apiKeys.length" class="flex items-center gap-1.5 text-sm text-muted">
+          <Icon name="key" />
+          {{ t('settings.apiKeysEmpty') }}
+        </p>
         <ul v-else class="divide-y divide-surface-border">
           <li v-for="key in apiKeys" :key="key.id" class="flex flex-wrap items-center gap-3 py-3">
             <div class="min-w-0 flex-1">
@@ -618,7 +661,10 @@ onUnmounted(() => {
 
       <section v-show="activeSection === 'danger'" class="card space-y-3 border-danger/50">
         <div>
-          <h2 class="text-base font-medium text-danger">{{ t('settings.dangerTitle') }}</h2>
+          <h2 class="flex items-center gap-2 text-base font-medium text-danger">
+            <Icon name="alert" />
+            {{ t('settings.dangerTitle') }}
+          </h2>
           <p class="section-desc">{{ t('settings.dangerDesc') }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">

@@ -22,7 +22,10 @@ const localDate = computed(() =>
     <div class="card max-h-[90vh] w-full max-w-2xl overflow-y-auto">
       <div class="mb-4 flex items-start justify-between">
         <div>
-          <h3 class="text-lg font-semibold text-ink">{{ t('modal.details') }}</h3>
+          <h3 class="flex items-center gap-2 text-lg font-semibold text-ink">
+            <Icon name="history" class="text-accent" />
+            {{ t('modal.details') }}
+          </h3>
           <p class="text-sm text-muted">{{ localDate }}</p>
         </div>
         <button class="inline-flex text-muted hover:text-ink" @click="$emit('close')">

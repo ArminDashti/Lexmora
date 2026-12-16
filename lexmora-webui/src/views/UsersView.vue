@@ -199,7 +199,10 @@ onMounted(load)
   <div class="space-y-6">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold text-ink">{{ t('users.title') }}</h1>
+        <h1 class="page-title">
+          <span class="page-title-icon" aria-hidden="true"><Icon name="users" class="h-5 w-5" /></span>
+          {{ t('users.title') }}
+        </h1>
         <p class="mt-1 text-sm text-muted">{{ t('users.subtitle') }}</p>
       </div>
       <button class="btn-primary" @click="openCreate">
@@ -232,7 +235,10 @@ onMounted(load)
       </select>
     </div>
 
-    <p v-if="error" class="text-sm text-danger">{{ error }}</p>
+    <p v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+      <Icon name="alert" />
+      {{ error }}
+    </p>
 
     <div class="card overflow-x-auto p-0">
       <table class="w-full min-w-[860px] text-sm">
@@ -248,10 +254,20 @@ onMounted(load)
         </thead>
         <tbody>
           <tr v-if="loading">
-            <td colspan="6" class="px-4 py-8 text-center text-muted">{{ t('common.loading') }}</td>
+            <td colspan="6" class="px-4 py-8 text-center text-muted">
+              <span class="inline-flex items-center gap-2">
+                <Icon name="loader" class="animate-spin" />
+                {{ t('common.loading') }}
+              </span>
+            </td>
           </tr>
           <tr v-else-if="users.length === 0">
-            <td colspan="6" class="px-4 py-8 text-center text-muted">{{ t('users.empty') }}</td>
+            <td colspan="6" class="px-4 py-8 text-center text-muted">
+              <span class="flex flex-col items-center gap-2">
+                <Icon name="users" class="h-8 w-8 opacity-60" />
+                {{ t('users.empty') }}
+              </span>
+            </td>
           </tr>
           <tr
             v-for="user in users"
@@ -282,18 +298,23 @@ onMounted(load)
             </td>
             <td class="px-4 py-3">
               <span
-                class="rounded-full px-2.5 py-1 text-xs font-medium"
+                class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
                 :class="
                   user.role === 'admin'
                     ? 'bg-accent/20 text-accent'
                     : 'bg-surface-border/60 text-ink/80'
                 "
               >
+                <Icon :name="user.role === 'admin' ? 'shield' : 'user'" class="h-3 w-3" />
                 {{ user.role === 'admin' ? t('users.roleAdmin') : t('users.roleUser') }}
               </span>
             </td>
             <td class="px-4 py-3">
-              <span :class="user.is_active ? 'text-ink' : 'text-danger'">
+              <span
+                class="inline-flex items-center gap-1.5"
+                :class="user.is_active ? 'text-ink' : 'text-danger'"
+              >
+                <Icon :name="user.is_active ? 'check' : 'alert'" class="h-3.5 w-3.5" />
                 {{ user.is_active ? t('users.active') : t('users.inactive') }}
               </span>
             </td>
@@ -316,6 +337,7 @@ onMounted(load)
                   {{ t('users.editAction') }}
                 </button>
                 <button class="btn-ghost px-2.5 py-1.5 text-xs" @click="openLoginHistory(user)">
+                  <Icon name="history" />
                   {{ t('users.loginHistory') }}
                 </button>
                 <button
@@ -324,6 +346,7 @@ onMounted(load)
                   :title="isSelf(user) ? t('users.you') : undefined"
                   @click="toggleActive(user)"
                 >
+                  <Icon name="power" />
                   {{ user.is_active ? t('users.deactivate') : t('users.activate') }}
                 </button>
               </div>
@@ -340,7 +363,8 @@ onMounted(load)
     >
       <div class="card max-h-[90vh] w-full max-w-lg overflow-y-auto">
         <div class="mb-4 flex items-start justify-between">
-          <h3 class="text-lg font-semibold text-ink">
+          <h3 class="flex items-center gap-2 text-lg font-semibold text-ink">
+            <Icon :name="editing ? 'edit' : 'plus'" class="text-accent" />
             {{ editing ? t('users.edit') : t('users.create') }}
           </h3>
           <button class="text-muted hover:text-ink" :aria-label="t('users.cancel')" @click="closeForm">
@@ -411,10 +435,14 @@ onMounted(load)
             </label>
           </div>
 
-          <p v-if="formError" class="text-sm text-danger">{{ formError }}</p>
+          <p v-if="formError" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+            <Icon name="alert" />
+            {{ formError }}
+          </p>
 
           <div class="flex items-center justify-end gap-2 pt-2">
             <button type="button" class="btn-ghost" :disabled="saving" @click="closeForm">
+              <Icon name="close" />
               {{ t('users.cancel') }}
             </button>
             <button type="submit" class="btn-primary" :disabled="saving">
@@ -442,7 +470,10 @@ onMounted(load)
       <div class="card max-h-[90vh] w-full max-w-2xl overflow-y-auto">
         <div class="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h3 class="text-lg font-semibold text-ink">{{ t('users.loginHistory') }}</h3>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-ink">
+              <Icon name="history" class="text-accent" />
+              {{ t('users.loginHistory') }}
+            </h3>
             <p class="text-sm text-muted">
               {{ fullName(historyUser) }}
               <span v-if="historyUser.login_count != null" class="text-muted">
@@ -456,9 +487,16 @@ onMounted(load)
           </button>
         </div>
 
-        <p v-if="historyLoading" class="py-8 text-center text-muted">{{ t('common.loading') }}</p>
-        <p v-else-if="historyError" class="text-sm text-danger">{{ historyError }}</p>
-        <p v-else-if="historyRecords.length === 0" class="py-8 text-center text-muted">
+        <p v-if="historyLoading" class="flex items-center justify-center gap-2 py-8 text-muted">
+          <Icon name="loader" class="animate-spin" />
+          {{ t('common.loading') }}
+        </p>
+        <p v-else-if="historyError" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+          <Icon name="alert" />
+          {{ historyError }}
+        </p>
+        <p v-else-if="historyRecords.length === 0" class="flex flex-col items-center gap-2 py-8 text-muted">
+          <Icon name="history" class="h-8 w-8 opacity-60" />
           {{ t('users.noLogins') }}
         </p>
         <ul v-else class="divide-y divide-surface-border">
@@ -470,9 +508,10 @@ onMounted(load)
                 {{ record.auth_provider }}
               </span>
               <span
-                class="rounded-full px-2 py-0.5 text-xs font-medium"
+                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
                 :class="record.successful ? 'bg-accent/15 text-accent' : 'bg-danger/15 text-danger'"
               >
+                <Icon :name="record.successful ? 'check' : 'alert'" class="h-3 w-3" />
                 {{ record.successful ? t('users.successful') : t('users.failed') }}
               </span>
             </div>

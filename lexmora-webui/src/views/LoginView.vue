@@ -51,23 +51,39 @@ async function submit() {
         width="390"
         height="80"
       />
-      <p class="mb-6 text-center text-sm text-muted">{{ t('login.title') }}</p>
+      <p class="mb-6 flex items-center justify-center gap-1.5 text-center text-sm text-muted">
+        <Icon name="login" />
+        {{ t('login.title') }}
+      </p>
 
       <form class="space-y-4" @submit.prevent="submit">
         <div>
           <label class="mb-1 block text-sm text-muted">{{ t('login.username') }}</label>
-          <input v-model="username" class="input-field" autocomplete="username" />
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted">
+              <Icon name="user" />
+            </span>
+            <input v-model="username" class="input-field ps-9" autocomplete="username" />
+          </div>
         </div>
         <div>
           <label class="mb-1 block text-sm text-muted">{{ t('login.password') }}</label>
-          <input
-            v-model="password"
-            type="password"
-            class="input-field"
-            autocomplete="current-password"
-          />
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted">
+              <Icon name="lock" />
+            </span>
+            <input
+              v-model="password"
+              type="password"
+              class="input-field ps-9"
+              autocomplete="current-password"
+            />
+          </div>
         </div>
-        <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
+        <p v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+          <Icon name="alert" />
+          {{ error }}
+        </p>
         <button type="submit" class="btn-primary w-full" :disabled="loading">
           <Icon name="login" />
           {{ loading ? t('login.submitting') : t('login.submit') }}

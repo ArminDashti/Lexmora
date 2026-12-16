@@ -89,11 +89,15 @@ function restart() {
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-semibold text-ink">{{ t('quiz.title') }}</h1>
-    </div>
+    <h1 class="page-title">
+      <span class="page-title-icon" aria-hidden="true"><Icon name="answer" class="h-5 w-5" /></span>
+      {{ t('quiz.title') }}
+    </h1>
 
-    <div v-if="error" class="text-sm text-danger">{{ error }}</div>
+    <div v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+      <Icon name="alert" />
+      {{ error }}
+    </div>
 
     <div v-if="phase === 'setup'" class="card space-y-5">
       <div class="w-full max-w-[12rem]">
@@ -159,7 +163,10 @@ function restart() {
     </div>
 
     <div v-else-if="phase === 'done'" class="card space-y-5 text-center">
-      <h2 class="text-xl font-semibold text-ink">{{ t('quiz.complete') }}</h2>
+      <h2 class="flex items-center justify-center gap-2.5 text-xl font-semibold text-ink">
+        <span class="page-title-icon" aria-hidden="true"><Icon name="finish" class="h-5 w-5" /></span>
+        {{ t('quiz.complete') }}
+      </h2>
       <button type="button" class="btn-primary" @click="restart">
         <Icon name="restart" />
         {{ t('quiz.restart') }}

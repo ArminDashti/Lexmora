@@ -247,7 +247,7 @@ async function pasteInto(target: 'text' | 'text1' | 'text2') {
     return
   }
   try {
-    const clip = await navigator.clipboard.readText()
+    const clip = (await navigator.clipboard.readText()).replace(/\s*\r?\n\s*/g, ' ')
     if (target === 'text') text.value = clip
     else if (target === 'text1') text1.value = clip
     else text2.value = clip
@@ -332,8 +332,16 @@ onMounted(loadOptions)
 
 <template>
   <div class="space-y-6">
+    <h1 class="page-title">
+      <span class="page-title-icon" aria-hidden="true"><Icon name="transform" class="h-5 w-5" /></span>
+      {{ t('nav.transform') }}
+    </h1>
+
     <form class="card space-y-4" @submit.prevent="submit">
-      <div v-if="optionsLoading" class="text-sm text-muted">{{ t('transform.loadingOptions') }}</div>
+      <div v-if="optionsLoading" class="flex items-center gap-2 text-sm text-muted">
+        <Icon name="loader" class="animate-spin" />
+        {{ t('transform.loadingOptions') }}
+      </div>
 
       <div v-else class="flex flex-wrap items-end gap-3">
         <div class="w-full max-w-[11rem]">
@@ -471,18 +479,23 @@ onMounted(loadOptions)
             {{ t('transform.paste') }}
           </button>
         </div>
-        <textarea
+        <input
           v-model="text"
-          rows="6"
-          class="input-field resize-y"
+          class="input-field"
           :dir="inputDir"
           :placeholder="t('transform.inputPlaceholder')"
           @keydown="onSubmitKeydown"
         />
       </div>
 
-      <p v-if="pasteError" class="text-sm text-ink">{{ pasteError }}</p>
-      <p v-if="error" class="text-sm text-danger">{{ error }}</p>
+      <p v-if="pasteError" class="flex items-center gap-1.5 text-sm text-ink" role="alert">
+        <Icon name="alert" />
+        {{ pasteError }}
+      </p>
+      <p v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+        <Icon name="alert" />
+        {{ error }}
+      </p>
 
       <button class="btn-primary" type="submit" :disabled="loading || !canSubmit">
         <Icon name="transform" />

@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { setAuth } from '../api/client'
+import Icon from '../components/Icon.vue'
 import { useI18n } from '../i18n'
 
 const { t } = useI18n()
@@ -28,6 +29,9 @@ onMounted(() => {
 
 <template>
   <div class="flex min-h-screen items-center justify-center bg-surface px-4">
-    <p class="text-sm text-muted">{{ t('authCallback.signingIn') }}</p>
+    <p class="flex items-center gap-2.5 text-sm text-muted">
+      <Icon name="loader" class="h-5 w-5 animate-spin text-accent" />
+      {{ t('authCallback.signingIn') }}
+    </p>
   </div>
 </template>
