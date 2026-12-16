@@ -345,8 +345,11 @@ onMounted(loadOptions)
 
       <div v-else class="flex flex-wrap items-end gap-3">
         <div class="w-full max-w-[11rem]">
-          <label class="mb-1 block text-sm text-muted">{{ t('transform.operation') }}</label>
-          <select v-model="operation" class="select-field select-compact">
+          <select
+            v-model="operation"
+            class="select-field select-compact"
+            :aria-label="t('transform.operation')"
+          >
             <option v-for="op in sortedOperations" :key="op.value" :value="op.value">
               {{ optionLabel('operation', op.value, op.label) }}
             </option>
@@ -355,24 +358,33 @@ onMounted(loadOptions)
 
         <template v-if="directions.length">
           <div class="w-full max-w-[14rem]">
-            <label class="mb-1 block text-sm text-muted">{{ t('transform.direction') }}</label>
-            <select v-model="direction" class="select-field select-compact">
+            <select
+              v-model="direction"
+              class="select-field select-compact"
+              :aria-label="t('transform.direction')"
+            >
               <option v-for="d in directions" :key="d.value" :value="d.value">
                 {{ optionLabel('direction', d.value, d.label) }}
               </option>
             </select>
           </div>
           <div v-if="modes.length" class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-muted">{{ t('transform.mode') }}</label>
-            <select v-model="mode" class="select-field select-compact">
+            <select
+              v-model="mode"
+              class="select-field select-compact"
+              :aria-label="t('transform.mode')"
+            >
               <option v-for="m in modes" :key="m.value" :value="m.value">
                 {{ optionLabel('mode', m.value, m.label) }}
               </option>
             </select>
           </div>
           <div v-if="showTopicField" class="w-full max-w-[12rem]">
-            <label class="mb-1 block text-sm text-muted">{{ t('transform.topic') }}</label>
-            <select v-model="topic" class="select-field select-compact">
+            <select
+              v-model="topic"
+              class="select-field select-compact"
+              :aria-label="t('transform.topic')"
+            >
               <option v-for="t in topics" :key="t.value" :value="t.value">
                 {{ t.label }}
               </option>
@@ -382,8 +394,11 @@ onMounted(loadOptions)
 
         <template v-if="styles.length">
           <div class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-muted">{{ t('transform.style') }}</label>
-            <select v-model="style" class="select-field select-compact">
+            <select
+              v-model="style"
+              class="select-field select-compact"
+              :aria-label="t('transform.style')"
+            >
               <option v-for="s in styles" :key="s.value" :value="s.value">
                 {{ s.label }}
               </option>
@@ -393,8 +408,11 @@ onMounted(loadOptions)
 
         <template v-if="languages.length && operation !== 'term'">
           <div class="w-full max-w-[11rem]">
-            <label class="mb-1 block text-sm text-muted">{{ t('transform.language') }}</label>
-            <select v-model="language" class="select-field select-compact">
+            <select
+              v-model="language"
+              class="select-field select-compact"
+              :aria-label="t('transform.language')"
+            >
               <option v-for="l in languages" :key="l.value" :value="l.value">
                 {{ optionLabel('language', l.value, l.label) }}
               </option>
