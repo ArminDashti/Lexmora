@@ -402,11 +402,25 @@ onMounted(loadOptions)
           </div>
         </template>
 
-        <div v-if="isAdmin()" class="ms-auto">
-          <RouterLink :to="instructionLink" class="btn-ghost inline-flex items-center gap-2 text-sm">
+        <div class="ms-auto flex items-center gap-2">
+          <RouterLink
+            v-if="isAdmin()"
+            :to="instructionLink"
+            class="btn-ghost inline-flex items-center gap-2 text-sm"
+          >
             <Icon name="instruction" />
             {{ t('transform.instruction') }}
           </RouterLink>
+          <button
+            v-if="operation !== 'compare'"
+            type="button"
+            class="btn-ghost px-2 py-1 text-xs"
+            :disabled="!canPaste"
+            @click="pasteInto('text')"
+          >
+            <Icon name="paste" />
+            {{ t('transform.paste') }}
+          </button>
         </div>
       </div>
 
@@ -467,18 +481,6 @@ onMounted(loadOptions)
       </template>
 
       <div v-else>
-        <div class="mb-1 flex items-center justify-between gap-2">
-          <label class="text-sm text-muted">{{ t('transform.inputText') }}</label>
-          <button
-            type="button"
-            class="btn-ghost px-2 py-1 text-xs"
-            :disabled="!canPaste"
-            @click="pasteInto('text')"
-          >
-            <Icon name="paste" />
-            {{ t('transform.paste') }}
-          </button>
-        </div>
         <input
           v-model="text"
           class="input-field"

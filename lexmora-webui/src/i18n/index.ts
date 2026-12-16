@@ -77,7 +77,6 @@ const en: Record<string, string> = {
   'transform.paste': 'Paste',
   'transform.firstPlaceholder': 'e.g. ask',
   'transform.secondPlaceholder': 'e.g. request',
-  'transform.inputText': 'Input text',
   'transform.inputPlaceholder':
     'Enter text to transform... (Enter to submit, Shift+Enter for newline)',
   'transform.submit': 'Transform',
@@ -383,7 +382,6 @@ const fa: Record<string, string> = {
   'transform.paste': 'چسباندن',
   'transform.firstPlaceholder': 'مثلاً ask',
   'transform.secondPlaceholder': 'مثلاً request',
-  'transform.inputText': 'متن ورودی',
   'transform.inputPlaceholder':
     'متن موردنظر را وارد کنید... (برای ارسال Enter، برای خط جدید Shift+Enter)',
   'transform.submit': 'تبدیل',
