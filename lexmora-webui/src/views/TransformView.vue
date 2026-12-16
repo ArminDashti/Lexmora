@@ -481,9 +481,10 @@ onMounted(loadOptions)
       </template>
 
       <div v-else>
-        <input
+        <textarea
           v-model="text"
           class="input-field"
+          rows="10"
           :dir="inputDir"
           :placeholder="t('transform.inputPlaceholder')"
           @keydown="onSubmitKeydown"
