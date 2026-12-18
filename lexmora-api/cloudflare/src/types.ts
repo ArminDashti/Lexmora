@@ -1,5 +1,5 @@
 export type Env = {
-  DB: D1Database
+  DATA: KVNamespace
   JWT_SECRET: string
   DEFAULT_USERNAME?: string
   DEFAULT_PASSWORD?: string
@@ -44,6 +44,9 @@ export type SettingsRow = {
   openrouter_api_key: string
   model_name: string
   updated_at: string
+  gemini_api_key?: string
+  opencode_go_api_key?: string
+  api_provider?: string
 }
 
 export type InstructionRow = {

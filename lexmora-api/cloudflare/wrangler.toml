@@ -7,11 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 [observability]
 enabled = true
 
-[[d1_databases]]
-binding = "DB"
-database_name = "lexmora"
-database_id = "3ba3926f-5411-43fd-85a3-bdd66645cd88"
-migrations_dir = "migrations"
+[[kv_namespaces]]
+binding = "DATA"
+id = "507ddd916b9743f7970ce2acf0624ddd"
 
 [vars]
 CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,https://lexmora.armindashti.workers.dev"

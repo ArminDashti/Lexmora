@@ -35,6 +35,7 @@ __pycache__/
 logs/
 .env
 .env.*
+!lexmora-webui/.env.production
 *.tsbuildinfo
 .cache/
 coverage/
