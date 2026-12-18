@@ -1,6 +1,7 @@
-import type { Env, HistoryType } from './types'
+import type { Env, HistoryRow, HistoryType } from './types'
 import { enrichHistory } from './types'
 import * as openrouter from './openrouter'
+import { loadState, mutateState, nowIso } from './store'
 
 export type TransformRequest = {
   operation?: string
@@ -79,7 +80,8 @@ function translateInstructionKey(dir: string, mode: string, topic?: string): str
 }
 
 async function requireInstruction(env: Env, key: string) {
-  const row = await env.DB.prepare('SELECT key FROM instructions WHERE key = ?').bind(key).first()
+  const state = await loadState(env)
+  const row = state.instructions.find((x) => x.key === key)
   if (!row) throw new Error(`instruction not found for key ${key}`)
 }
 
@@ -184,6 +186,29 @@ async function resolveTransform(
   }
 }
 
+async function completeOpenCodeGo(apiKey: string, model: string, systemPrompt: string, userText: string): Promise<string> {
+  if (!apiKey.trim()) throw new Error('opencode go API key is not configured')
+  if (!model.trim()) throw new Error('model is not configured')
+  const res = await fetch('https://opencode.ai/inference/go/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userText },
+      ],
+    }),
+  })
+  const text = await res.text()
+  if (res.status >= 400) throw new Error(`opencode go status ${res.status}: ${text}`)
+  const parsed = JSON.parse(text) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } }
+  if (parsed.error?.message) throw new Error(`opencode go error: ${parsed.error.message}`)
+  const content = parsed.choices?.[0]?.message?.content
+  if (!content) throw new Error('opencode go returned no choices')
+  return content.trim().replace(/^```/, '').replace(/```$/, '').trim()
+}
+
 export async function transform(env: Env, req: TransformRequest) {
   const op = (req.operation || '').trim().toLowerCase()
   let inputText = ''
@@ -198,39 +223,40 @@ export async function transform(env: Env, req: TransformRequest) {
   }
 
   const resolved = await resolveTransform(env, req, inputText)
-  const settings = await env.DB.prepare(
-    'SELECT openrouter_api_key, model_name FROM app_settings WHERE id = 1',
-  ).first<{ openrouter_api_key: string; model_name: string }>()
+  const current = await loadState(env)
+  const settings = current.app_settings
   if (!settings) throw new Error('settings not found')
 
-  const instruction = await env.DB.prepare('SELECT content FROM instructions WHERE key = ?')
-    .bind(resolved.instructionKey)
-    .first<{ content: string }>()
+  const instruction = current.instructions.find((x) => x.key === resolved.instructionKey)
   if (!instruction) throw new Error(`instruction not found for key ${resolved.instructionKey}`)
 
-  const result = await openrouter.complete(
-    settings.openrouter_api_key,
-    settings.model_name,
-    instruction.content.trim(),
-    resolved.userText,
-  )
+  const provider = (settings.api_provider || 'openrouter').trim().toLowerCase()
+  const result = provider === 'opencode_go'
+    ? await completeOpenCodeGo(settings.opencode_go_api_key || '', settings.model_name, instruction.content.trim(), resolved.userText)
+    : await openrouter.complete(
+        settings.openrouter_api_key,
+        settings.model_name,
+        instruction.content.trim(),
+        resolved.userText,
+      )
 
   const id = crypto.randomUUID()
   const metadata =
     Object.keys(resolved.metadata).length > 0 ? JSON.stringify(resolved.metadata) : null
-  await env.DB.prepare(
-    `INSERT INTO history (id, type, input_text, result_text, model, instruction_key, metadata)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  )
-    .bind(id, resolved.historyType, inputText, result, settings.model_name, resolved.instructionKey, metadata)
-    .run()
-
-  const saved = await env.DB.prepare(
-    `SELECT id, type, input_text, result_text, model, instruction_key, metadata, created_at FROM history WHERE id = ?`,
-  )
-    .bind(id)
-    .first()
-  return enrichHistory(saved as never)
+  const saved: HistoryRow = {
+    id,
+    type: resolved.historyType,
+    input_text: inputText,
+    result_text: result,
+    model: settings.model_name,
+    instruction_key: resolved.instructionKey,
+    metadata,
+    created_at: nowIso(),
+  }
+  await mutateState(env, (state) => {
+    state.history.push(saved)
+  })
+  return enrichHistory(saved)
 }
 
 type OptionItem = { value: string; label: string }
@@ -301,7 +327,8 @@ function ensureMode(
 }
 
 export async function getTransformOptions(env: Env) {
-  const { results } = await env.DB.prepare('SELECT key FROM instructions').all<{ key: string }>()
+  const state = await loadState(env)
+  const results = state.instructions.map((x) => ({ key: x.key }))
   const translateDirs = new Map<string, Map<string, Set<string>>>()
   const refineStyles = new Set<string>()
   const termStyles = new Set<string>()

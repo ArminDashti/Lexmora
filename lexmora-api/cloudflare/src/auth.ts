@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { SignJWT, jwtVerify } from 'jose'
 import type { Env, UserRow } from './types'
+import { ensureSeeded, loadState, nowIso } from './store'
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10)
@@ -36,16 +37,13 @@ export async function validateToken(env: Env, token: string): Promise<JwtClaims>
 }
 
 export async function ensureDefaultUser(env: Env): Promise<void> {
-  const count = await env.DB.prepare('SELECT COUNT(*) AS c FROM users').first<{ c: number }>()
-  if ((count?.c ?? 0) > 0) return
-
+  await ensureSeeded(env)
+  const state = await loadState(env)
+  if (state.users.length > 0) return
   const username = env.DEFAULT_USERNAME || 'armin'
   const password = env.DEFAULT_PASSWORD || 'dopadopa123'
   const id = crypto.randomUUID()
   const password_hash = await hashPassword(password)
-  await env.DB.prepare(
-    'INSERT INTO users (id, username, password_hash) VALUES (?, ?, ?)',
-  )
-    .bind(id, username, password_hash)
-    .run()
+  state.users.push({ id, username, password_hash, created_at: nowIso() })
+  await env.DATA.put('state', JSON.stringify(state))
 }

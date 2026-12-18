@@ -1,5 +1,6 @@
 import type { Env, HistoryRow, HistoryType } from './types'
 import { HISTORY_TYPE_DISPLAY } from './types'
+import { loadState, mutateState } from './store'
 
 type QuizQuestion = {
   history_id: string
@@ -46,22 +47,14 @@ export async function createQuiz(env: Env, count: number) {
   let poolLimit = 500
   if (count * 10 > poolLimit) poolLimit = Math.min(count * 10, 500)
 
-  const { results } = await env.DB.prepare(
-    `SELECT id, type, input_text, result_text, model, instruction_key, metadata, created_at, quiz_shown_count
-     FROM history
-     WHERE type IN ('en_fa', 'fa_en')
-       AND trim(input_text) <> ''
-       AND trim(result_text) <> ''
-     ORDER BY quiz_shown_count ASC
-     LIMIT ?`,
-  )
-    .bind(poolLimit)
-    .all<HistoryRow>()
+  const state = await loadState(env)
+  const pool = state.history
+    .filter((row) => (row.type === 'en_fa' || row.type === 'fa_en') && row.input_text.trim() !== '' && row.result_text.trim() !== '')
+    .sort((a, b) => (a.quiz_shown_count ?? 0) - (b.quiz_shown_count ?? 0))
+    .slice(0, poolLimit)
+    .map((row) => ({ ...row }))
 
-  const pool = results ?? []
   if (!pool.length) throw new Error('no English-Persian history entries available for quiz')
-
-  // Shuffle among same counts roughly like random()
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[pool[i], pool[j]] = [pool[j], pool[i]]
@@ -90,11 +83,12 @@ export async function createQuiz(env: Env, count: number) {
     shown.set(row.id, (shown.get(row.id) ?? 0) + 1)
   }
 
-  for (const id of selectedIDs) {
-    await env.DB.prepare('UPDATE history SET quiz_shown_count = quiz_shown_count + 1 WHERE id = ?')
-      .bind(id)
-      .run()
-  }
+  await mutateState(env, (s) => {
+    for (const id of selectedIDs) {
+      const row = s.history.find((x) => x.id === id)
+      if (row) row.quiz_shown_count = (row.quiz_shown_count ?? 0) + 1
+    }
+  })
 
   return { questions }
 }
