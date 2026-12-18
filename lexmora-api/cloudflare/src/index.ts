@@ -583,7 +583,7 @@ auth.get('/settings/models', async (c) => {
     if ((s.api_provider || '') === 'opencode_go') {
       if (!s.opencode_go_api_key?.trim()) throw new Error('opencode go API key is not configured')
       const q = (c.req.query('q') || '').toLowerCase()
-      const res = await fetch('https://opencode.ai/inference/go/openai/v1/models', { headers: { Authorization: `Bearer ${s.opencode_go_api_key}` } })
+      const res = await fetch('https://opencode.ai/zen/go/v1/models', { headers: { Authorization: `Bearer ${s.opencode_go_api_key}`, 'User-Agent': 'lexmora-api/1.0' } })
       if (!res.ok) throw new Error(`opencode go status ${res.status}`)
       const data = (await res.json()) as { data?: { id: string; name?: string; context_length?: number }[] }
       return c.json((data.data ?? []).filter((m) => !q || m.id.toLowerCase().includes(q)).slice(0, 500).map((m) => ({ id: m.id, name: m.name || m.id, context_length: m.context_length ?? 0 })))

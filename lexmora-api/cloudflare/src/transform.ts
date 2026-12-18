@@ -188,17 +188,23 @@ async function resolveTransform(
 
 async function completeOpenCodeGo(apiKey: string, model: string, systemPrompt: string, userText: string): Promise<string> {
   if (!apiKey.trim()) throw new Error('opencode go API key is not configured')
-  if (!model.trim()) throw new Error('model is not configured')
-  const res = await fetch('https://opencode.ai/inference/go/openai/v1/chat/completions', {
+  const normalized = model.trim().replace(/^opencode-go\//, '')
+  if (!normalized) throw new Error('model is not configured')
+  const sessionID = crypto.randomUUID()
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${apiKey}`,
+    'User-Agent': 'lexmora-api/1.0',
+    'Content-Type': 'application/json',
+    'x-opencode-session': sessionID,
+  }
+  const messages = [
+    ...(systemPrompt.trim() ? [{ role: 'system', content: systemPrompt }] : []),
+    { role: 'user', content: userText },
+  ]
+  const res = await fetch('https://opencode.ai/zen/go/v1/chat/completions', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userText },
-      ],
-    }),
+    headers,
+    body: JSON.stringify({ model: normalized, messages }),
   })
   const text = await res.text()
   if (res.status >= 400) throw new Error(`opencode go status ${res.status}: ${text}`)
