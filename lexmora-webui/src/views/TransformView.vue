@@ -1,6 +1,12 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import { Badge } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
+import { Card } from '../components/ui/card'
+import { Input } from '../components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
+import { Textarea } from '../components/ui/textarea'
 import {
   api,
   isAdmin,
@@ -32,6 +38,21 @@ const topic = ref('')
 const movieName = ref('')
 const style = ref('')
 const language = ref('')
+// shadcn Input/Textarea primitives do not forward v-model (their props don't
+// declare modelValue), so bind them with :value/@input and sync with refs here.
+const movieNameInput = ref('')
+const textInput = ref('')
+const text1Input = ref('')
+const text2Input = ref('')
+
+watch(text1, (value) => { if (value !== text1Input.value) text1Input.value = value })
+watch(text1Input, (value) => { if (value !== text1.value) text1.value = value })
+watch(text2, (value) => { if (value !== text2Input.value) text2Input.value = value })
+watch(text2Input, (value) => { if (value !== text2.value) text2.value = value })
+watch(movieName, (value) => { if (value !== movieNameInput.value) movieNameInput.value = value })
+watch(movieNameInput, (value) => { if (value !== movieName.value) movieName.value = value })
+watch(text, (value) => { if (value !== textInput.value) textInput.value = value })
+watch(textInput, (value) => { if (value !== text.value) text.value = value })
 
 const loading = ref(false)
 const optionsLoading = ref(true)
@@ -329,7 +350,6 @@ function onSubmitKeydown(event: KeyboardEvent) {
 
 onMounted(loadOptions)
 </script>
-
 <template>
   <div class="space-y-6">
     <h1 class="page-title">
@@ -337,200 +357,207 @@ onMounted(loadOptions)
       {{ t('nav.transform') }}
     </h1>
 
-    <form class="card space-y-4" @submit.prevent="submit">
-      <div v-if="optionsLoading" class="flex items-center gap-2 text-sm text-muted">
-        <Icon name="loader" class="animate-spin" />
-        {{ t('transform.loadingOptions') }}
-      </div>
-
-      <div v-else class="flex flex-wrap items-end gap-3">
-        <div class="w-full max-w-[11rem]">
-          <select
-            v-model="operation"
-            class="select-field select-compact"
-            :aria-label="t('transform.operation')"
-          >
-            <option v-for="op in sortedOperations" :key="op.value" :value="op.value">
-              {{ optionLabel('operation', op.value, op.label) }}
-            </option>
-          </select>
+    <Card class="p-4 sm:p-6">
+      <form class="space-y-4" @submit.prevent="submit">
+        <div v-if="optionsLoading" class="flex items-center gap-2 text-sm text-muted">
+          <Icon name="loader" class="animate-spin" />
+          {{ t('transform.loadingOptions') }}
         </div>
 
-        <template v-if="directions.length">
-          <div class="w-full max-w-[14rem]">
-            <select
-              v-model="direction"
-              class="select-field select-compact"
-              :aria-label="t('transform.direction')"
-            >
-              <option v-for="d in directions" :key="d.value" :value="d.value">
-                {{ optionLabel('direction', d.value, d.label) }}
-              </option>
-            </select>
-          </div>
-          <div v-if="modes.length" class="w-full max-w-[11rem]">
-            <select
-              v-model="mode"
-              class="select-field select-compact"
-              :aria-label="t('transform.mode')"
-            >
-              <option v-for="m in modes" :key="m.value" :value="m.value">
-                {{ optionLabel('mode', m.value, m.label) }}
-              </option>
-            </select>
-          </div>
-          <div v-if="showTopicField" class="w-full max-w-[12rem]">
-            <select
-              v-model="topic"
-              class="select-field select-compact"
-              :aria-label="t('transform.topic')"
-            >
-              <option v-for="t in topics" :key="t.value" :value="t.value">
-                {{ t.label }}
-              </option>
-            </select>
-          </div>
-        </template>
-
-        <template v-if="styles.length">
+        <div v-else class="flex flex-wrap items-end gap-3">
           <div class="w-full max-w-[11rem]">
-            <select
-              v-model="style"
-              class="select-field select-compact"
-              :aria-label="t('transform.style')"
+            <Select v-model="operation">
+              <SelectTrigger :aria-label="t('transform.operation')">
+                <SelectValue :placeholder="t('transform.operation')" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="op in sortedOperations" :key="op.value" :value="op.value">
+                  {{ optionLabel('operation', op.value, op.label) }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <template v-if="directions.length">
+            <div class="w-full max-w-[14rem]">
+              <Select v-model="direction">
+                <SelectTrigger :aria-label="t('transform.direction')">
+                  <SelectValue :placeholder="t('transform.direction')" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="d in directions" :key="d.value" :value="d.value">
+                    {{ optionLabel('direction', d.value, d.label) }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div v-if="modes.length" class="w-full max-w-[11rem]">
+              <Select v-model="mode">
+                <SelectTrigger :aria-label="t('transform.mode')">
+                  <SelectValue :placeholder="t('transform.mode')" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="m in modes" :key="m.value" :value="m.value">
+                    {{ optionLabel('mode', m.value, m.label) }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div v-if="showTopicField" class="w-full max-w-[12rem]">
+              <Select v-model="topic">
+                <SelectTrigger :aria-label="t('transform.topic')">
+                  <SelectValue :placeholder="t('transform.topic')" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="t in topics" :key="t.value" :value="t.value">
+                    {{ t.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </template>
+
+          <template v-if="styles.length">
+            <div class="w-full max-w-[11rem]">
+              <Select v-model="style">
+                <SelectTrigger :aria-label="t('transform.style')">
+                  <SelectValue :placeholder="t('transform.style')" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="s in styles" :key="s.value" :value="s.value">
+                    {{ s.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </template>
+
+          <template v-if="languages.length && operation !== 'term'">
+            <div class="w-full max-w-[11rem]">
+              <Select v-model="language">
+                <SelectTrigger :aria-label="t('transform.language')">
+                  <SelectValue :placeholder="t('transform.language')" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="l in languages" :key="l.value" :value="l.value">
+                    {{ optionLabel('language', l.value, l.label) }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </template>
+
+          <div class="ms-auto flex items-center gap-2">
+            <Button v-if="isAdmin()" as-child variant="ghost" size="sm">
+              <RouterLink :to="instructionLink">
+                <Icon name="instruction" />
+                {{ t('transform.instruction') }}
+              </RouterLink>
+            </Button>
+            <Button
+              v-if="operation !== 'compare'"
+              type="button"
+              variant="ghost"
+              size="sm"
+              :disabled="!canPaste"
+              @click="pasteInto('text')"
             >
-              <option v-for="s in styles" :key="s.value" :value="s.value">
-                {{ s.label }}
-              </option>
-            </select>
+              <Icon name="paste" />
+              {{ t('transform.paste') }}
+            </Button>
+          </div>
+        </div>
+
+        <div v-if="showMovieField" class="max-w-md space-y-1">
+          <label class="block text-sm text-muted">{{ t('transform.movieName') }}</label>
+          <Input
+            :value="movieNameInput" @input="movieNameInput = ($event.target as HTMLInputElement).value"
+            :placeholder="t('transform.moviePlaceholder')"
+          />
+        </div>
+
+        <template v-if="operation === 'compare'">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-sm text-muted">{{ t('transform.firstWord') }}</label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  :disabled="!canPaste"
+                  @click="pasteInto('text1')"
+                >
+                  <Icon name="paste" />
+                  {{ t('transform.paste') }}
+                </Button>
+              </div>
+              <Input
+                :value="text1Input" @input="text1Input = ($event.target as HTMLInputElement).value"
+                :dir="text1Dir"
+                :placeholder="t('transform.firstPlaceholder')"
+                @keydown="onSubmitKeydown"
+              />
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-sm text-muted">{{ t('transform.secondWord') }}</label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  :disabled="!canPaste"
+                  @click="pasteInto('text2')"
+                >
+                  <Icon name="paste" />
+                  {{ t('transform.paste') }}
+                </Button>
+              </div>
+              <Input
+                :value="text2Input" @input="text2Input = ($event.target as HTMLInputElement).value"
+                :dir="text2Dir"
+                :placeholder="t('transform.secondPlaceholder')"
+                @keydown="onSubmitKeydown"
+              />
+            </div>
           </div>
         </template>
 
-        <template v-if="languages.length && operation !== 'term'">
-          <div class="w-full max-w-[11rem]">
-            <select
-              v-model="language"
-              class="select-field select-compact"
-              :aria-label="t('transform.language')"
-            >
-              <option v-for="l in languages" :key="l.value" :value="l.value">
-                {{ optionLabel('language', l.value, l.label) }}
-              </option>
-            </select>
-          </div>
-        </template>
-
-        <div class="ms-auto flex items-center gap-2">
-          <RouterLink
-            v-if="isAdmin()"
-            :to="instructionLink"
-            class="btn-ghost inline-flex items-center gap-2 text-sm"
-          >
-            <Icon name="instruction" />
-            {{ t('transform.instruction') }}
-          </RouterLink>
-          <button
-            v-if="operation !== 'compare'"
-            type="button"
-            class="btn-ghost px-2 py-1 text-xs"
-            :disabled="!canPaste"
-            @click="pasteInto('text')"
-          >
-            <Icon name="paste" />
-            {{ t('transform.paste') }}
-          </button>
+        <div v-else>
+          <Textarea
+            :value="textInput"
+            @input="textInput = ($event.target as HTMLTextAreaElement).value"
+            class="min-h-[220px]"
+            rows="10"
+            :dir="inputDir"
+            :placeholder="t('transform.inputPlaceholder')"
+            @keydown="onSubmitKeydown"
+          />
         </div>
-      </div>
 
-      <div v-if="showMovieField" class="max-w-md">
-        <label class="mb-1 block text-sm text-muted">{{ t('transform.movieName') }}</label>
-        <input
-          v-model="movieName"
-          class="input-field"
-          :placeholder="t('transform.moviePlaceholder')"
-        />
-      </div>
+        <p v-if="pasteError" class="flex items-center gap-1.5 text-sm text-ink" role="alert">
+          <Icon name="alert" />
+          {{ pasteError }}
+        </p>
+        <p v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+          <Icon name="alert" />
+          {{ error }}
+        </p>
 
-      <template v-if="operation === 'compare'">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <div class="mb-1 flex items-center justify-between gap-2">
-              <label class="text-sm text-muted">{{ t('transform.firstWord') }}</label>
-              <button
-                type="button"
-                class="btn-ghost px-2 py-1 text-xs"
-                :disabled="!canPaste"
-                @click="pasteInto('text1')"
-              >
-                <Icon name="paste" />
-                {{ t('transform.paste') }}
-              </button>
-            </div>
-            <input
-              v-model="text1"
-              class="input-field"
-              :dir="text1Dir"
-              :placeholder="t('transform.firstPlaceholder')"
-              @keydown="onSubmitKeydown"
-            />
-          </div>
-          <div>
-            <div class="mb-1 flex items-center justify-between gap-2">
-              <label class="text-sm text-muted">{{ t('transform.secondWord') }}</label>
-              <button
-                type="button"
-                class="btn-ghost px-2 py-1 text-xs"
-                :disabled="!canPaste"
-                @click="pasteInto('text2')"
-              >
-                <Icon name="paste" />
-                {{ t('transform.paste') }}
-              </button>
-            </div>
-            <input
-              v-model="text2"
-              class="input-field"
-              :dir="text2Dir"
-              :placeholder="t('transform.secondPlaceholder')"
-              @keydown="onSubmitKeydown"
-            />
-          </div>
-        </div>
-      </template>
+        <Button type="submit" :disabled="loading || !canSubmit">
+          <Icon name="transform" />
+          {{ loading ? t('transform.processing') : t('transform.submit') }}
+        </Button>
+      </form>
+    </Card>
 
-      <div v-else>
-        <textarea
-          v-model="text"
-          class="input-field"
-          rows="10"
-          :dir="inputDir"
-          :placeholder="t('transform.inputPlaceholder')"
-          @keydown="onSubmitKeydown"
-        />
-      </div>
-
-      <p v-if="pasteError" class="flex items-center gap-1.5 text-sm text-ink" role="alert">
-        <Icon name="alert" />
-        {{ pasteError }}
-      </p>
-      <p v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
-        <Icon name="alert" />
-        {{ error }}
-      </p>
-
-      <button class="btn-primary" type="submit" :disabled="loading || !canSubmit">
-        <Icon name="transform" />
-        {{ loading ? t('transform.processing') : t('transform.submit') }}
-      </button>
-    </form>
-
-    <section
+    <Card
       v-if="result"
       :aria-label="t('transform.result')"
-      class="overflow-hidden rounded-lg border border-surface-border border-s-4 border-s-accent bg-surface-raised"
+      class="overflow-hidden border-s-4 border-s-accent p-0"
     >
       <header
-        class="flex flex-wrap items-center gap-3 border-b border-surface-border px-5 py-4 sm:px-6"
+        class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4 sm:px-6"
       >
         <span
           class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent"
@@ -539,16 +566,18 @@ onMounted(loadOptions)
           <Icon name="transform" />
         </span>
         <div class="min-w-0">
-          <p class="truncate font-semibold text-ink">{{ result.type_display }}</p>
+          <Badge variant="secondary" class="max-w-full truncate font-semibold">{{ result.type_display }}</Badge>
           <p class="truncate text-sm text-muted">
             <template v-if="isAdmin()"
               >{{ result.model }}<template v-if="resultDate"> · </template></template
             ><template v-if="resultDate">{{ resultDate }}</template>
           </p>
         </div>
-        <button
+        <Button
           type="button"
-          class="btn-ghost ms-auto px-3 py-2 text-sm"
+          variant="ghost"
+          size="sm"
+          class="ms-auto"
           :class="
             copyFeedback === t('transform.copied')
               ? 'border-accent text-accent hover:text-accent'
@@ -559,7 +588,7 @@ onMounted(loadOptions)
         >
           <Icon :name="copyFeedback === t('transform.copied') ? 'check' : 'copy'" />
           {{ copyFeedback || t('transform.copy') }}
-        </button>
+        </Button>
       </header>
       <div class="px-5 py-5 sm:px-6 sm:py-6">
         <MarkdownPreview
@@ -575,6 +604,6 @@ onMounted(loadOptions)
           :my-reaction="result.my_reaction"
         />
       </div>
-    </section>
+    </Card>
   </div>
 </template>
