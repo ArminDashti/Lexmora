@@ -1,5 +1,6 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from 'vue'
+import { Primitive } from 'reka-ui'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
@@ -36,6 +37,7 @@ const props = withDefaults(
     variant?: ButtonVariant['variant']
     size?: ButtonVariant['size']
     type?: 'button' | 'submit' | 'reset'
+    asChild?: boolean
     class?: string
   }>(),
   { type: 'button' },
@@ -47,7 +49,11 @@ const classes = computed(() =>
 </script>
 
 <template>
-  <button :type="type" :class="classes">
+  <Primitive v-if="props.asChild" as-child :class="classes">
+    <slot />
+  </Primitive>
+  <button v-else :type="type" :class="classes">
     <slot />
   </button>
 </template>
+
