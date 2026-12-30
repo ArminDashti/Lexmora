@@ -1,21 +1,36 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
+import { computed } from 'vue'
 import { setLocale, useI18n, type Locale } from '../i18n'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select'
 
 const { locale, t } = useI18n()
 
-function onChange(event: Event) {
-  setLocale((event.target as HTMLSelectElement).value as Locale)
-}
+const languages = [
+  { value: 'en', label: 'English' },
+  { value: 'fa', label: 'فارسی' },
+] as const
+
+const current = computed({
+  get: () => locale.value,
+  set: (value: string) => setLocale(value as Locale),
+})
 </script>
 
 <template>
-  <select
-    :value="locale"
-    class="select-field select-compact w-[8.5rem]"
-    :aria-label="t('language.label')"
-    @change="onChange"
-  >
-    <option value="en">English</option>
-    <option value="fa">فارسی</option>
-  </select>
+  <Select v-model="current">
+    <SelectTrigger class="w-[8.5rem]" :aria-label="t('language.label')">
+      <SelectValue />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem v-for="lang in languages" :key="lang.value" :value="lang.value">
+        {{ lang.label }}
+      </SelectItem>
+    </SelectContent>
+  </Select>
 </template>

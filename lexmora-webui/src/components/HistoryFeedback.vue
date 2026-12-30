@@ -1,8 +1,10 @@
-<script setup lang="ts">
-import { ref } from 'vue'
+﻿<script setup lang="ts">
+import { computed, ref } from 'vue'
 import { api } from '../api/client'
 import Icon from './Icon.vue'
 import { useI18n } from '../i18n'
+import { Badge } from './ui/badge'
+import { Button } from './ui/button'
 
 export interface FeedbackState {
   myReaction: number
@@ -33,15 +35,17 @@ async function react(value: number) {
     reacting.value = false
   }
 }
+
+const likeVariant = computed(() => (myReaction.value === 1 ? 'default' : 'ghost'))
+const dislikeVariant = computed(() => (myReaction.value === -1 ? 'destructive' : 'ghost'))
 </script>
 
 <template>
-  <div class="border-t border-surface-border pt-3">
+  <div class="border-t border-border pt-3">
     <div class="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        class="btn-ghost inline-flex items-center gap-1.5 px-2 py-1 text-sm"
-        :class="{ 'text-accent': myReaction === 1 }"
+      <Button
+        size="sm"
+        :variant="likeVariant"
         :aria-pressed="myReaction === 1"
         :aria-label="t('feedback.like')"
         :title="t('feedback.like')"
@@ -49,11 +53,10 @@ async function react(value: number) {
         @click="react(1)"
       >
         <Icon name="like" />
-      </button>
-      <button
-        type="button"
-        class="btn-ghost inline-flex items-center gap-1.5 px-2 py-1 text-sm"
-        :class="{ 'text-danger': myReaction === -1 }"
+      </Button>
+      <Button
+        size="sm"
+        :variant="dislikeVariant"
         :aria-pressed="myReaction === -1"
         :aria-label="t('feedback.dislike')"
         :title="t('feedback.dislike')"
@@ -61,12 +64,14 @@ async function react(value: number) {
         @click="react(-1)"
       >
         <Icon name="dislike" />
-      </button>
+      </Button>
     </div>
 
-    <p v-if="error" class="mt-2 flex items-center gap-1.5 text-sm text-danger" role="alert">
+    <Badge v-if="error" variant="destructive" class="mt-2 gap-1.5" role="alert">
       <Icon name="alert" />
       {{ error }}
-    </p>
+    </Badge>
   </div>
 </template>
+
+
