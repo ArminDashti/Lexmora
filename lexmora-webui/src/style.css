@@ -21,6 +21,27 @@
     --hx-switch-off: #39393d;
     --hx-switch-on: #34c759;
     --hx-bg-d: #24282d;
+    /* shadcn-vue tokens (RGB triplets) mapped to the Helix dark palette */
+    --background: 27 30 34;
+    --foreground: 233 235 237;
+    --card: 34 38 42;
+    --card-foreground: 233 235 237;
+    --popover: 34 38 42;
+    --popover-foreground: 233 235 237;
+    --primary: 233 235 237;
+    --primary-foreground: 27 30 34;
+    --secondary: 46 51 56;
+    --secondary-foreground: 233 235 237;
+    --muted: 46 51 56;
+    --muted-foreground: 154 160 166;
+    --accent: 88 168 147;
+    --accent-foreground: 233 235 237;
+    --destructive: 224 112 131;
+    --destructive-foreground: 27 30 34;
+    --border: 46 51 56;
+    --input: 46 51 56;
+    --ring: 88 168 147;
+    --radius: 0.5rem;
     color-scheme: dark;
   }
 
@@ -38,6 +59,27 @@
     --hx-switch-off: #c7c7cc;
     --hx-switch-on: #34c759;
     --hx-bg-d: #f9f9f9;
+    /* shadcn-vue tokens (RGB triplets) mapped to the Helix light palette */
+    --background: 249 249 249;
+    --foreground: 17 17 17;
+    --card: 243 244 244;
+    --card-foreground: 17 17 17;
+    --popover: 243 244 244;
+    --popover-foreground: 17 17 17;
+    --primary: 29 31 32;
+    --primary-foreground: 255 255 255;
+    --secondary: 229 229 229;
+    --secondary-foreground: 17 17 17;
+    --muted: 229 229 229;
+    --muted-foreground: 95 99 104;
+    --accent: 47 122 102;
+    --accent-foreground: 255 255 255;
+    --destructive: 196 36 42;
+    --destructive-foreground: 255 255 255;
+    --border: 229 229 229;
+    --input: 229 229 229;
+    --ring: 47 122 102;
+    --radius: 0.5rem;
     color-scheme: light;
   }
 
