@@ -1,11 +1,13 @@
 /** @type {import('tailwindcss').Config} */
-// Helix theme tokens (helix-webui/src/index.css) ported to Tailwind v3:
-// colors resolve from CSS vars defined per [data-theme] in src/style.css,
-// so light/dark/system switching needs no class rewrites.
+// Helix theme tokens (helix-webui/src/index.css) ported to Tailwind v3,
+// extended with the shadcn-vue token set. Both resolve from CSS vars defined
+// per [data-theme] in src/style.css, so light/dark switching needs no class rewrites.
+import animate from 'tailwindcss-animate'
+
 export default {
   content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
-  // theme.ts toggles the `dark` class alongside data-theme for any dark: utilities.
-  darkMode: 'class',
+  // Dark mode is driven by <html data-theme="dark"> (theme.ts / style.css).
+  darkMode: ['class', '[data-theme="dark"]'],
   theme: {
     extend: {
       fontFamily: {
@@ -13,6 +15,7 @@ export default {
         geek: ['"Share Tech Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
+        // --- Helix tokens (unchanged) ---
         surface: {
           DEFAULT: 'rgb(var(--color-paper) / <alpha-value>)',
           raised: 'rgb(var(--color-fog) / <alpha-value>)',
@@ -21,12 +24,47 @@ export default {
         accent: {
           DEFAULT: 'rgb(var(--color-moss) / <alpha-value>)',
           muted: 'rgb(var(--color-moss-deep) / <alpha-value>)',
+          foreground: 'rgb(var(--accent-foreground) / <alpha-value>)',
         },
         ink: 'rgb(var(--color-ink) / <alpha-value>)',
-        muted: 'rgb(var(--color-muted) / <alpha-value>)',
+        muted: {
+          DEFAULT: 'rgb(var(--color-muted) / <alpha-value>)',
+          foreground: 'rgb(var(--muted-foreground) / <alpha-value>)',
+        },
         danger: 'rgb(var(--color-danger) / <alpha-value>)',
+        // --- shadcn-vue tokens ---
+        background: 'rgb(var(--background) / <alpha-value>)',
+        foreground: 'rgb(var(--foreground) / <alpha-value>)',
+        card: {
+          DEFAULT: 'rgb(var(--card) / <alpha-value>)',
+          foreground: 'rgb(var(--card-foreground) / <alpha-value>)',
+        },
+        popover: {
+          DEFAULT: 'rgb(var(--popover) / <alpha-value>)',
+          foreground: 'rgb(var(--popover-foreground) / <alpha-value>)',
+        },
+        primary: {
+          DEFAULT: 'rgb(var(--primary) / <alpha-value>)',
+          foreground: 'rgb(var(--primary-foreground) / <alpha-value>)',
+        },
+        secondary: {
+          DEFAULT: 'rgb(var(--secondary) / <alpha-value>)',
+          foreground: 'rgb(var(--secondary-foreground) / <alpha-value>)',
+        },
+        destructive: {
+          DEFAULT: 'rgb(var(--destructive) / <alpha-value>)',
+          foreground: 'rgb(var(--destructive-foreground) / <alpha-value>)',
+        },
+        border: 'rgb(var(--border) / <alpha-value>)',
+        input: 'rgb(var(--input) / <alpha-value>)',
+        ring: 'rgb(var(--ring) / <alpha-value>)',
+      },
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
       },
     },
   },
-  plugins: [],
+  plugins: [animate],
 }
