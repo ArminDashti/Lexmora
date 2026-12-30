@@ -12,6 +12,10 @@ import {
   type InstructionContext,
 } from '../utils/instructionKey'
 import { textDir } from '../utils/textDirection'
+import { Badge } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
+import { Card } from '../components/ui/card'
+import { Textarea } from '../components/ui/textarea'
 
 const route = useRoute()
 
@@ -80,57 +84,62 @@ watch(instructionKey, load, { immediate: true })
       {{ t('transform.instruction') }}
     </h1>
 
-    <div v-if="!hasContext" class="card space-y-3">
-      <p class="flex items-start gap-2.5 text-ink/80">
+    <Card v-if="!hasContext" class="space-y-3 p-6">
+      <p class="flex items-start gap-2.5 text-sm text-foreground/80">
         <Icon name="info" class="mt-0.5 text-accent" />
         <span>{{ t('instructions.intro') }}</span>
       </p>
-      <RouterLink to="/transform" class="btn-ghost inline-flex text-sm">
-        <Icon name="prev" />
-        {{ t('instructions.back') }}
-      </RouterLink>
-    </div>
-
-    <div v-else class="card space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="flex items-center gap-2 font-medium text-ink">
-          <Icon name="instruction" class="text-accent" />
-          {{ instructionKeyFilename(instructionKey!) }}
-        </h2>
-        <RouterLink to="/transform" class="btn-ghost text-sm">
+      <Button as-child variant="ghost" size="sm">
+        <RouterLink to="/transform">
           <Icon name="prev" />
           {{ t('instructions.back') }}
         </RouterLink>
+      </Button>
+    </Card>
+
+    <Card v-else class="space-y-4 p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="flex items-center gap-2 font-medium text-foreground">
+          <Icon name="instruction" class="text-accent" />
+          {{ instructionKeyFilename(instructionKey!) }}
+        </h2>
+        <Button as-child variant="ghost" size="sm">
+          <RouterLink to="/transform">
+            <Icon name="prev" />
+            {{ t('instructions.back') }}
+          </RouterLink>
+        </Button>
       </div>
 
-      <div v-if="loading" class="flex items-center gap-2 text-sm text-muted">
+      <div v-if="loading" class="flex items-center gap-2 text-sm text-muted-foreground">
         <Icon name="loader" class="animate-spin" />
         {{ t('common.loading') }}
       </div>
 
       <template v-else>
-        <textarea
-          v-model="content"
+        <Textarea
+          :value="content"
           rows="20"
-          class="input-field font-mono text-sm"
+          class="font-mono text-sm"
           :dir="textDir(content)"
+          @input="content = ($event.target as HTMLTextAreaElement).value"
         />
 
-        <div class="flex items-center gap-4">
-          <button class="btn-primary" :disabled="saving" @click="save">
+        <div class="flex flex-wrap items-center gap-4">
+          <Button :disabled="saving" @click="save">
             <Icon name="save" />
             {{ saving ? t('common.saving') : t('instructions.save') }}
-          </button>
-          <span v-if="saved" class="inline-flex items-center gap-1.5 text-sm text-ink" role="status">
-            <Icon name="check" class="text-accent" />
+          </Button>
+          <Badge v-if="saved" variant="secondary" class="gap-1.5 text-sm font-normal text-accent" role="status">
+            <Icon name="check" />
             {{ t('common.saved') }}
-          </span>
+          </Badge>
           <span v-if="error" class="inline-flex items-center gap-1.5 text-sm text-danger" role="alert">
             <Icon name="alert" />
             {{ error }}
           </span>
         </div>
       </template>
-    </div>
+    </Card>
   </div>
 </template>

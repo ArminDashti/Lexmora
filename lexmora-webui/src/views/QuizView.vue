@@ -3,6 +3,10 @@ import { computed, ref } from 'vue'
 import { api, type QuizQuestion } from '../api/client'
 import Icon from '../components/Icon.vue'
 import { useI18n } from '../i18n'
+import { Badge } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
+import { Card } from '../components/ui/card'
+import { Input } from '../components/ui/input'
 
 const { t } = useI18n()
 
@@ -99,45 +103,59 @@ function restart() {
       {{ error }}
     </div>
 
-    <div v-if="phase === 'setup'" class="card space-y-5">
+    <Card v-if="phase === 'setup'" class="space-y-5 p-6">
       <div class="w-full max-w-[12rem]">
-        <label class="mb-1 block text-sm text-muted">{{ t('quiz.countLabel') }}</label>
-        <input
-          v-model.number="count"
+        <label for="quiz-count" class="mb-1.5 block text-sm text-muted-foreground">
+          {{ t('quiz.countLabel') }}
+        </label>
+        <Input
+          id="quiz-count"
+          :value="count"
           type="number"
           min="1"
           max="50"
-          class="input-field"
+          class="tabular-nums"
+          @input="count = Number(($event.target as HTMLInputElement).value)"
         />
       </div>
 
-      <button type="button" class="btn-primary" :disabled="loading" @click="startQuiz">
+      <Button :disabled="loading" @click="startQuiz">
         <Icon name="start" />
         {{ loading ? t('quiz.starting') : t('quiz.start') }}
-      </button>
-    </div>
+      </Button>
+    </Card>
 
-    <div v-else-if="phase === 'play' && current" class="card space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-        <span>{{ t('quiz.questionOf', { current: index + 1, total: questions.length }) }}</span>
-        <span>{{ current.type_display }}</span>
+    <Card v-else-if="phase === 'play' && current" class="space-y-5 p-6">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <Badge variant="secondary" class="tabular-nums">
+            {{ t('quiz.questionOf', { current: index + 1, total: questions.length }) }}
+          </Badge>
+          <Badge variant="outline" class="text-muted-foreground">{{ current.type_display }}</Badge>
+        </div>
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            class="h-full rounded-full bg-primary transition-all"
+            :style="{ width: `${((index + 1) / questions.length) * 100}%` }"
+          />
+        </div>
       </div>
 
       <div>
-        <p class="mb-1 text-xs uppercase tracking-wide text-muted">{{ t('quiz.english') }}</p>
-        <div class="rounded-lg border border-surface-border bg-surface p-4 text-ink whitespace-pre-wrap">
+        <p class="mb-1.5 text-xs uppercase tracking-wide text-muted-foreground">{{ t('quiz.english') }}</p>
+        <div class="whitespace-pre-wrap rounded-md border border-border bg-muted/40 p-4 text-foreground">
           {{ current.prompt }}
         </div>
       </div>
 
       <div>
-        <p class="mb-1 text-xs uppercase tracking-wide text-muted">{{ t('quiz.persian') }}</p>
+        <p class="mb-1.5 text-xs uppercase tracking-wide text-muted-foreground">{{ t('quiz.persian') }}</p>
         <div
-          class="rounded-lg border p-4 whitespace-pre-wrap min-h-[3.5rem]"
+          class="min-h-[3.5rem] whitespace-pre-wrap rounded-md border p-4 transition-colors"
           :class="
             revealed
-              ? 'border-accent bg-surface-raised text-ink'
-              : 'border-surface-border bg-surface text-muted'
+              ? 'border-accent bg-accent/10 text-foreground'
+              : 'border-border bg-muted/30 text-muted-foreground'
           "
           dir="rtl"
         >
@@ -146,31 +164,31 @@ function restart() {
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-3">
-        <button
-          type="button"
-          class="inline-flex items-center gap-2 rounded-lg border border-danger/50 px-4 py-2 text-sm text-danger transition hover:border-danger hover:bg-danger/10"
+        <Button
+          variant="outline"
+          class="border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
           :disabled="deleting"
           @click="deleteCurrent"
         >
           <Icon name="delete" />
           {{ deleting ? t('common.deleting') : t('common.delete') }}
-        </button>
-        <button type="button" class="btn-primary" @click="onPrimary">
+        </Button>
+        <Button @click="onPrimary">
           <Icon :name="!revealed ? 'answer' : isLast ? 'finish' : 'next'" />
           {{ !revealed ? t('quiz.answer') : isLast ? t('quiz.finish') : t('quiz.next') }}
-        </button>
+        </Button>
       </div>
-    </div>
+    </Card>
 
-    <div v-else-if="phase === 'done'" class="card space-y-5 text-center">
-      <h2 class="flex items-center justify-center gap-2.5 text-xl font-semibold text-ink">
+    <Card v-else-if="phase === 'done'" class="space-y-5 p-6 text-center">
+      <h2 class="flex items-center justify-center gap-2.5 text-xl font-semibold text-foreground">
         <span class="page-title-icon" aria-hidden="true"><Icon name="finish" class="h-5 w-5" /></span>
         {{ t('quiz.complete') }}
       </h2>
-      <button type="button" class="btn-primary" @click="restart">
+      <Button @click="restart">
         <Icon name="restart" />
         {{ t('quiz.restart') }}
-      </button>
-    </div>
+      </Button>
+    </Card>
   </div>
 </template>
