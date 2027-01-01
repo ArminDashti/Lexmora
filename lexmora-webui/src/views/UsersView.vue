@@ -2,6 +2,9 @@
 import { onMounted, ref, watch } from 'vue'
 import { api, getUserId, type ManagedUser, type UserLoginRecord, type UserRole } from '../api/client'
 import Icon from '../components/Icon.vue'
+import ViewHeader from '../components/ViewHeader.vue'
+import { Badge } from '../components/ui/badge'
+import { Card } from '../components/ui/card'
 import { useI18n } from '../i18n'
 
 const { t, locale } = useI18n()
@@ -197,177 +200,174 @@ onMounted(load)
 
 <template>
   <div class="space-y-6">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <h1 class="page-title">
-          <span class="page-title-icon" aria-hidden="true"><Icon name="users" class="h-5 w-5" /></span>
-          {{ t('users.title') }}
-        </h1>
-        <p class="mt-1 text-sm text-muted">{{ t('users.subtitle') }}</p>
-      </div>
-      <button class="btn-primary" @click="openCreate">
-        <Icon name="plus" />
-        {{ t('users.new') }}
-      </button>
-    </div>
+    <ViewHeader icon="users" :title="t('users.title')" :subtitle="t('users.subtitle')">
+      <template #actions>
+        <button class="btn-primary" @click="openCreate">
+          <Icon name="plus" />
+          {{ t('users.new') }}
+        </button>
+      </template>
+    </ViewHeader>
 
-    <div class="card flex flex-col gap-3 md:flex-row">
-      <div class="relative flex-1">
-        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted">
-          <Icon name="search" />
-        </span>
-        <input
-          v-model="search"
-          class="input-field ps-9"
-          :placeholder="t('users.searchPlaceholder')"
-          type="search"
-        />
+    <Card class="p-3 sm:p-4">
+      <div class="flex flex-col gap-3 md:flex-row">
+        <div class="relative flex-1">
+          <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted">
+            <Icon name="search" />
+          </span>
+          <input
+            v-model="search"
+            class="input-field ps-10"
+            :placeholder="t('users.searchPlaceholder')"
+            type="search"
+          />
+        </div>
+        <select v-model="roleFilter" class="select-field md:w-48" :aria-label="t('users.colRole')">
+          <option value="">{{ t('users.allRoles') }}</option>
+          <option value="admin">{{ t('users.roleAdmin') }}</option>
+          <option value="user">{{ t('users.roleUser') }}</option>
+        </select>
+        <select v-model="statusFilter" class="select-field md:w-48" :aria-label="t('users.colStatus')">
+          <option value="">{{ t('users.allStatuses') }}</option>
+          <option value="active">{{ t('users.active') }}</option>
+          <option value="inactive">{{ t('users.inactive') }}</option>
+        </select>
       </div>
-      <select v-model="roleFilter" class="select-field md:w-48">
-        <option value="">{{ t('users.allRoles') }}</option>
-        <option value="admin">{{ t('users.roleAdmin') }}</option>
-        <option value="user">{{ t('users.roleUser') }}</option>
-      </select>
-      <select v-model="statusFilter" class="select-field md:w-48">
-        <option value="">{{ t('users.allStatuses') }}</option>
-        <option value="active">{{ t('users.active') }}</option>
-        <option value="inactive">{{ t('users.inactive') }}</option>
-      </select>
-    </div>
+    </Card>
 
-    <p v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+    <p
+      v-if="error"
+      class="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+      role="alert"
+    >
       <Icon name="alert" />
       {{ error }}
     </p>
 
-    <div class="card overflow-x-auto p-0">
-      <table class="w-full min-w-[860px] text-sm">
-        <thead>
-          <tr class="border-b border-surface-border text-left text-muted">
-            <th class="px-4 py-3 font-medium">{{ t('users.colUser') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('users.colRole') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('users.colStatus') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('users.colCreated') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('users.colLastLogin') }}</th>
-            <th class="px-4 py-3 text-right font-medium">{{ t('users.colActions') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="loading">
-            <td colspan="6" class="px-4 py-8 text-center text-muted">
-              <span class="inline-flex items-center gap-2">
-                <Icon name="loader" class="animate-spin" />
-                {{ t('common.loading') }}
-              </span>
-            </td>
-          </tr>
-          <tr v-else-if="users.length === 0">
-            <td colspan="6" class="px-4 py-8 text-center text-muted">
-              <span class="flex flex-col items-center gap-2">
-                <Icon name="users" class="h-8 w-8 opacity-60" />
-                {{ t('users.empty') }}
-              </span>
-            </td>
-          </tr>
-          <tr
-            v-for="user in users"
-            :key="user.id"
-            class="border-b border-surface-border/60 last:border-0 hover:bg-surface-border/20"
-          >
-            <td class="px-4 py-3">
-              <div class="flex items-center gap-3">
-                <span
-                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/20 text-sm font-semibold text-accent"
-                  aria-hidden="true"
-                >
-                  {{ initials(user) }}
+    <Card class="overflow-hidden p-0">
+      <div class="overflow-x-auto">
+        <table class="data-table min-w-[860px] text-start">
+          <thead>
+            <tr>
+              <th>{{ t('users.colUser') }}</th>
+              <th>{{ t('users.colRole') }}</th>
+              <th>{{ t('users.colStatus') }}</th>
+              <th>{{ t('users.colCreated') }}</th>
+              <th>{{ t('users.colLastLogin') }}</th>
+              <th class="text-end">{{ t('users.colActions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="loading">
+              <td colspan="6" class="px-4 py-12">
+                <span class="inline-flex items-center gap-2 text-sm text-muted">
+                  <Icon name="loader" class="animate-spin" />
+                  {{ t('common.loading') }}
                 </span>
-                <span class="min-w-0">
-                  <span class="flex items-center gap-2 font-medium text-ink">
-                    {{ fullName(user) }}
-                    <span
-                      v-if="isSelf(user)"
-                      class="rounded-full bg-accent/20 px-2 py-0.5 text-xs text-accent"
-                    >
-                      {{ t('users.you') }}
-                    </span>
+              </td>
+            </tr>
+            <tr v-else-if="users.length === 0">
+              <td colspan="6" class="px-4 py-0">
+                <div class="empty-state">
+                  <span class="empty-state-icon" aria-hidden="true">
+                    <Icon name="users" class="h-6 w-6" />
                   </span>
-                  <span class="block truncate text-muted">{{ user.email || user.username }}</span>
-                </span>
-              </div>
-            </td>
-            <td class="px-4 py-3">
-              <span
-                class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
-                :class="
-                  user.role === 'admin'
-                    ? 'bg-accent/20 text-accent'
-                    : 'bg-surface-border/60 text-ink/80'
-                "
-              >
-                <Icon :name="user.role === 'admin' ? 'shield' : 'user'" class="h-3 w-3" />
-                {{ user.role === 'admin' ? t('users.roleAdmin') : t('users.roleUser') }}
-              </span>
-            </td>
-            <td class="px-4 py-3">
-              <span
-                class="inline-flex items-center gap-1.5"
-                :class="user.is_active ? 'text-ink' : 'text-danger'"
-              >
-                <Icon :name="user.is_active ? 'check' : 'alert'" class="h-3.5 w-3.5" />
-                {{ user.is_active ? t('users.active') : t('users.inactive') }}
-              </span>
-            </td>
-            <td class="whitespace-nowrap px-4 py-3 text-muted">{{ formatDate(user.created_at) }}</td>
-            <td class="px-4 py-3 text-muted">
-              <span class="block whitespace-nowrap">{{ formatDate(user.last_login_at) }}</span>
-              <span v-if="user.last_login_ip" dir="ltr" class="block font-mono text-xs text-muted">{{ user.last_login_ip }}</span>
-              <span
-                v-if="user.last_login_user_agent"
-                :title="user.last_login_user_agent"
-                class="block max-w-[220px] truncate text-xs text-muted"
-              >
-                {{ user.last_login_user_agent }}
-              </span>
-            </td>
-            <td class="px-4 py-3">
-              <div class="flex items-center justify-end gap-2">
-                <button class="btn-ghost px-2.5 py-1.5 text-xs" @click="openEdit(user)">
-                  <Icon name="edit" />
-                  {{ t('users.editAction') }}
-                </button>
-                <button class="btn-ghost px-2.5 py-1.5 text-xs" @click="openLoginHistory(user)">
-                  <Icon name="history" />
-                  {{ t('users.loginHistory') }}
-                </button>
-                <button
-                  class="btn-ghost px-2.5 py-1.5 text-xs"
-                  :disabled="isSelf(user)"
-                  :title="isSelf(user) ? t('users.you') : undefined"
-                  @click="toggleActive(user)"
+                  <span class="empty-state-title">{{ t('users.empty') }}</span>
+                </div>
+              </td>
+            </tr>
+            <tr v-for="user in users" :key="user.id" class="hover:bg-secondary/40">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-semibold text-accent ring-1 ring-inset ring-accent/25"
+                    aria-hidden="true"
+                  >
+                    {{ initials(user) }}
+                  </span>
+                  <span class="min-w-0">
+                    <span class="flex items-center gap-2 font-medium text-ink">
+                      {{ fullName(user) }}
+                      <Badge v-if="isSelf(user)" variant="default">{{ t('users.you') }}</Badge>
+                    </span>
+                    <span class="block truncate text-xs text-muted">{{ user.email || user.username }}</span>
+                  </span>
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <Badge :variant="user.role === 'admin' ? 'default' : 'secondary'">
+                  <Icon :name="user.role === 'admin' ? 'shield' : 'user'" />
+                  {{ user.role === 'admin' ? t('users.roleAdmin') : t('users.roleUser') }}
+                </Badge>
+              </td>
+              <td class="px-4 py-3">
+                <span
+                  class="inline-flex items-center gap-1.5 text-sm"
+                  :class="user.is_active ? 'text-ink/85' : 'text-danger'"
                 >
-                  <Icon name="power" />
-                  {{ user.is_active ? t('users.deactivate') : t('users.activate') }}
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+                  <span
+                    class="h-1.5 w-1.5 rounded-full"
+                    :class="user.is_active ? 'bg-accent' : 'bg-danger'"
+                    aria-hidden="true"
+                  />
+                  {{ user.is_active ? t('users.active') : t('users.inactive') }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-xs text-muted">{{ formatDate(user.created_at) }}</td>
+              <td class="px-4 py-3 text-muted">
+                <span class="block whitespace-nowrap text-xs">{{ formatDate(user.last_login_at) }}</span>
+                <span v-if="user.last_login_ip" dir="ltr" class="block font-geek text-xs text-muted">{{ user.last_login_ip }}</span>
+                <span
+                  v-if="user.last_login_user_agent"
+                  :title="user.last_login_user_agent"
+                  class="block max-w-[220px] truncate text-xs text-muted"
+                >
+                  {{ user.last_login_user_agent }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                  <button class="btn-ghost px-2.5 py-1.5 text-xs" @click="openEdit(user)">
+                    <Icon name="edit" />
+                    {{ t('users.editAction') }}
+                  </button>
+                  <button class="btn-ghost px-2.5 py-1.5 text-xs" @click="openLoginHistory(user)">
+                    <Icon name="history" />
+                    {{ t('users.loginHistory') }}
+                  </button>
+                  <button
+                    class="btn-ghost px-2.5 py-1.5 text-xs"
+                    :disabled="isSelf(user)"
+                    :title="isSelf(user) ? t('users.you') : undefined"
+                    @click="toggleActive(user)"
+                  >
+                    <Icon name="power" />
+                    {{ user.is_active ? t('users.deactivate') : t('users.activate') }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </Card>
 
     <div
       v-if="showForm"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       @click.self="closeForm"
     >
-      <div class="card max-h-[90vh] w-full max-w-lg overflow-y-auto">
-        <div class="mb-4 flex items-start justify-between">
-          <h3 class="flex items-center gap-2 text-lg font-semibold text-ink">
+      <div class="card hx-rise max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 shadow-pop sm:p-6">
+        <div class="mb-5 flex items-start justify-between gap-3">
+          <h3 class="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink">
             <Icon :name="editing ? 'edit' : 'plus'" class="text-accent" />
             {{ editing ? t('users.edit') : t('users.create') }}
           </h3>
-          <button class="text-muted hover:text-ink" :aria-label="t('users.cancel')" @click="closeForm">
+          <button
+            class="btn-ghost h-8 w-8 rounded-lg px-0 py-0"
+            :aria-label="t('users.cancel')"
+            @click="closeForm"
+          >
             <Icon name="close" />
           </button>
         </div>
@@ -375,17 +375,17 @@ onMounted(load)
         <form class="space-y-4" @submit.prevent="submitForm">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-sm text-muted">{{ t('users.firstName') }} *</label>
+              <label class="field-label">{{ t('users.firstName') }} *</label>
               <input v-model="form.first_name" class="input-field" autocomplete="given-name" required />
             </div>
             <div>
-              <label class="mb-1 block text-sm text-muted">{{ t('users.lastName') }} *</label>
+              <label class="field-label">{{ t('users.lastName') }} *</label>
               <input v-model="form.last_name" class="input-field" autocomplete="family-name" required />
             </div>
           </div>
 
           <div>
-            <label class="mb-1 block text-sm text-muted">{{ t('users.email') }} *</label>
+            <label class="field-label">{{ t('users.email') }} *</label>
             <input
               v-model="form.email"
               class="input-field"
@@ -397,23 +397,23 @@ onMounted(load)
           </div>
 
           <div>
-            <label class="mb-1 block text-sm text-muted">
+            <label class="field-label">
               {{ editing ? t('users.newPassword') : t('users.password') }} *
             </label>
             <input
               v-model="form.password"
               class="input-field"
               type="password"
-              :autocomplete="editing ? 'new-password' : 'new-password'"
+              autocomplete="new-password"
               minlength="8"
               :required="!editing"
             />
-            <p v-if="editing" class="mt-1 text-xs text-muted">{{ t('users.newPasswordHint') }}</p>
+            <p v-if="editing" class="field-hint">{{ t('users.newPasswordHint') }}</p>
           </div>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-sm text-muted">{{ t('users.role') }}</label>
+              <label class="field-label">{{ t('users.role') }}</label>
               <select
                 v-model="form.role"
                 class="select-field"
@@ -423,7 +423,10 @@ onMounted(load)
                 <option value="admin">{{ t('users.roleAdmin') }}</option>
               </select>
             </div>
-            <label class="flex items-center gap-2 self-end pb-2 text-sm text-ink/80">
+            <label
+              class="flex items-center justify-between gap-3 self-end rounded-lg border border-surface-border bg-surface-raised/50 px-3 py-2.5 text-sm text-ink/85"
+            >
+              {{ t('users.isActive') }}
               <input
                 v-model="form.is_active"
                 type="checkbox"
@@ -431,16 +434,19 @@ onMounted(load)
                 class="toggle-switch"
                 :disabled="editing !== null && isSelf(editing)"
               />
-              {{ t('users.isActive') }}
             </label>
           </div>
 
-          <p v-if="formError" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+          <p
+            v-if="formError"
+            class="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            role="alert"
+          >
             <Icon name="alert" />
             {{ formError }}
           </p>
 
-          <div class="flex items-center justify-end gap-2 pt-2">
+          <div class="flex items-center justify-end gap-2 border-t border-surface-border pt-4">
             <button type="button" class="btn-ghost" :disabled="saving" @click="closeForm">
               <Icon name="close" />
               {{ t('users.cancel') }}
@@ -464,19 +470,19 @@ onMounted(load)
 
     <div
       v-if="historyUser"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       @click.self="closeLoginHistory"
     >
-      <div class="card max-h-[90vh] w-full max-w-2xl overflow-y-auto">
-        <div class="mb-4 flex items-start justify-between gap-4">
-          <div>
-            <h3 class="flex items-center gap-2 text-lg font-semibold text-ink">
+      <div class="card hx-rise max-h-[90vh] w-full max-w-2xl overflow-y-auto p-5 shadow-pop sm:p-6">
+        <div class="mb-5 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <h3 class="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink">
               <Icon name="history" class="text-accent" />
               {{ t('users.loginHistory') }}
             </h3>
-            <p class="text-sm text-muted">
+            <p class="mt-1 truncate text-sm text-muted">
               {{ fullName(historyUser) }}
-              <span v-if="historyUser.login_count != null" class="text-muted">
+              <span v-if="historyUser.login_count != null">
                 · {{ t('users.loginsCount', { count: historyUser.login_count }) }}
               </span>
             </p>
@@ -487,33 +493,34 @@ onMounted(load)
           </button>
         </div>
 
-        <p v-if="historyLoading" class="flex items-center justify-center gap-2 py-8 text-muted">
+        <p v-if="historyLoading" class="flex items-center justify-center gap-2 py-10 text-sm text-muted">
           <Icon name="loader" class="animate-spin" />
           {{ t('common.loading') }}
         </p>
-        <p v-else-if="historyError" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+        <p
+          v-else-if="historyError"
+          class="flex items-center gap-2 text-sm text-danger"
+          role="alert"
+        >
           <Icon name="alert" />
           {{ historyError }}
         </p>
-        <p v-else-if="historyRecords.length === 0" class="flex flex-col items-center gap-2 py-8 text-muted">
-          <Icon name="history" class="h-8 w-8 opacity-60" />
-          {{ t('users.noLogins') }}
-        </p>
+        <div v-else-if="historyRecords.length === 0" class="empty-state">
+          <span class="empty-state-icon" aria-hidden="true">
+            <Icon name="history" class="h-6 w-6" />
+          </span>
+          <span class="empty-state-title">{{ t('users.noLogins') }}</span>
+        </div>
         <ul v-else class="divide-y divide-surface-border">
           <li v-for="record in historyRecords" :key="record.id" class="py-3">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm text-ink">{{ formatDate(record.created_at) }}</span>
-              <span dir="ltr" class="font-mono text-xs text-ink/80">{{ record.ip_address || '—' }}</span>
-              <span class="rounded-full bg-surface-border/60 px-2 py-0.5 text-xs text-ink/80">
-                {{ record.auth_provider }}
-              </span>
-              <span
-                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
-                :class="record.successful ? 'bg-accent/15 text-accent' : 'bg-danger/15 text-danger'"
-              >
-                <Icon :name="record.successful ? 'check' : 'alert'" class="h-3 w-3" />
+              <span dir="ltr" class="font-geek text-xs text-ink/80">{{ record.ip_address || '—' }}</span>
+              <Badge variant="secondary">{{ record.auth_provider }}</Badge>
+              <Badge :variant="record.successful ? 'default' : 'destructive'">
+                <Icon :name="record.successful ? 'check' : 'alert'" />
                 {{ record.successful ? t('users.successful') : t('users.failed') }}
-              </span>
+              </Badge>
             </div>
             <p v-if="record.user_agent" :title="record.user_agent" class="mt-1 truncate text-xs text-muted">
               {{ record.user_agent }}

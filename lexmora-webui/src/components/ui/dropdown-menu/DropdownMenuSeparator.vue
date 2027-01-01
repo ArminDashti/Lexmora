@@ -6,5 +6,5 @@ const props = defineProps<{ class?: string }>()
 </script>
 
 <template>
-  <DropdownMenuSeparator :class="cn('-mx-1 my-1 h-px bg-border', props.class)" />
+  <DropdownMenuSeparator :class="cn('-mx-1.5 my-1.5 h-px bg-border', props.class)" />
 </template>

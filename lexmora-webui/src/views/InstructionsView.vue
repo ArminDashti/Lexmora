@@ -15,6 +15,7 @@ import { textDir } from '../utils/textDirection'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
+import ViewHeader from '../components/ViewHeader.vue'
 import { Textarea } from '../components/ui/textarea'
 
 const route = useRoute()
@@ -79,17 +80,16 @@ watch(instructionKey, load, { immediate: true })
 
 <template>
   <div class="space-y-6">
-    <h1 class="page-title">
-      <span class="page-title-icon" aria-hidden="true"><Icon name="instruction" class="h-5 w-5" /></span>
-      {{ t('transform.instruction') }}
-    </h1>
+    <ViewHeader icon="instruction" :title="t('transform.instruction')" />
 
-    <Card v-if="!hasContext" class="space-y-3 p-6">
-      <p class="flex items-start gap-2.5 text-sm text-foreground/80">
-        <Icon name="info" class="mt-0.5 text-accent" />
-        <span>{{ t('instructions.intro') }}</span>
-      </p>
-      <Button as-child variant="ghost" size="sm">
+    <Card v-if="!hasContext" class="mx-auto max-w-2xl space-y-4 p-6">
+      <div class="flex items-start gap-3">
+        <span class="page-title-icon h-9 w-9" aria-hidden="true">
+          <Icon name="info" />
+        </span>
+        <p class="text-sm leading-relaxed text-ink/80">{{ t('instructions.intro') }}</p>
+      </div>
+      <Button as-child variant="outline" size="sm" class="w-fit">
         <RouterLink to="/transform">
           <Icon name="prev" />
           {{ t('instructions.back') }}
@@ -97,13 +97,13 @@ watch(instructionKey, load, { immediate: true })
       </Button>
     </Card>
 
-    <Card v-else class="space-y-4 p-6">
+    <Card v-else class="space-y-5 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="flex items-center gap-2 font-medium text-foreground">
+        <h2 class="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
           <Icon name="instruction" class="text-accent" />
-          {{ instructionKeyFilename(instructionKey!) }}
+          <span class="truncate font-geek text-xs sm:text-sm">{{ instructionKeyFilename(instructionKey!) }}</span>
         </h2>
-        <Button as-child variant="ghost" size="sm">
+        <Button as-child variant="outline" size="sm">
           <RouterLink to="/transform">
             <Icon name="prev" />
             {{ t('instructions.back') }}
@@ -111,26 +111,26 @@ watch(instructionKey, load, { immediate: true })
         </Button>
       </div>
 
-      <div v-if="loading" class="flex items-center gap-2 text-sm text-muted-foreground">
-        <Icon name="loader" class="animate-spin" />
-        {{ t('common.loading') }}
+      <div v-if="loading" class="space-y-3">
+        <div class="skeleton h-4 w-40" />
+        <div class="skeleton h-[22rem] w-full" />
       </div>
 
       <template v-else>
         <Textarea
           :value="content"
           rows="20"
-          class="font-mono text-sm"
+          class="min-h-[22rem] font-geek text-sm leading-relaxed"
           :dir="textDir(content)"
           @input="content = ($event.target as HTMLTextAreaElement).value"
         />
 
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center gap-4 border-t border-surface-border pt-4">
           <Button :disabled="saving" @click="save">
-            <Icon name="save" />
+            <Icon :name="saving ? 'loader' : 'save'" :class="saving ? 'animate-spin' : ''" />
             {{ saving ? t('common.saving') : t('instructions.save') }}
           </Button>
-          <Badge v-if="saved" variant="secondary" class="gap-1.5 text-sm font-normal text-accent" role="status">
+          <Badge v-if="saved" variant="default" class="gap-1.5 text-sm font-medium" role="status">
             <Icon name="check" />
             {{ t('common.saved') }}
           </Badge>

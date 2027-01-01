@@ -16,12 +16,12 @@ const props = defineProps<{
     :disabled="props.disabled"
     :class="
       cn(
-        'relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 ps-8 pe-2 text-sm outline-none focus:bg-secondary data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'relative flex w-full cursor-pointer select-none items-center rounded-lg py-2 ps-8 pe-2 text-sm outline-none transition-colors duration-150 focus:bg-secondary data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         props.class,
       )
     "
   >
-    <span class="absolute start-2 flex h-3.5 w-3.5 items-center justify-center">
+    <span class="absolute start-2.5 flex h-3.5 w-3.5 items-center justify-center text-accent">
       <SelectItemIndicator>
         <Check class="h-4 w-4" />
       </SelectItemIndicator>

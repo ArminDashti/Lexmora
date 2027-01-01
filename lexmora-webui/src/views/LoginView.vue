@@ -45,70 +45,77 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-    <Card class="w-full max-w-md">
-      <CardHeader class="items-center gap-3 text-center">
+  <div class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
+    <div
+      class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_32rem_at_50%_-20%,var(--wash-1),transparent_60%)]"
+      aria-hidden="true"
+    />
+    <Card class="hx-rise w-full max-w-md p-0 shadow-pop">
+      <CardHeader class="items-center gap-3 px-6 pb-2 pt-8 text-center">
         <img
           src="/logo.png"
           alt="Lexmora"
-          class="hx-logo mx-auto h-20 w-auto max-w-full object-contain"
+          class="hx-logo mx-auto h-16 w-auto max-w-full object-contain"
           width="390"
           height="80"
         />
-        <CardTitle class="flex items-center justify-center gap-1.5 text-base font-normal text-muted-foreground">
-          <Icon name="login" />
+        <CardTitle class="flex items-center justify-center gap-1.5 text-sm font-medium text-muted">
+          <Icon name="login" class="h-4 w-4" />
           {{ t('login.title') }}
         </CardTitle>
       </CardHeader>
 
-      <CardContent>
+      <CardContent class="px-6 pb-6 sm:px-8">
         <form class="space-y-4" @submit.prevent="submit">
           <div class="grid gap-2">
-            <label for="login-username" class="text-sm font-medium leading-none text-foreground">
-              {{ t('login.username') }}
-            </label>
+            <label for="login-username" class="field-label mb-0">{{ t('login.username') }}</label>
             <div class="relative">
               <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted-foreground">
                 <Icon name="user" />
               </span>
-              <Input id="login-username" :value="username" @input="username = ($event.target as HTMLInputElement).value" class="ps-9" autocomplete="username" />
+              <Input
+                id="login-username"
+                :value="username"
+                @input="username = ($event.target as HTMLInputElement).value"
+                class="ps-10"
+                autocomplete="username"
+              />
             </div>
           </div>
           <div class="grid gap-2">
-            <label for="login-password" class="text-sm font-medium leading-none text-foreground">
-              {{ t('login.password') }}
-            </label>
+            <label for="login-password" class="field-label mb-0">{{ t('login.password') }}</label>
             <div class="relative">
               <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted-foreground">
                 <Icon name="lock" />
               </span>
               <Input
                 id="login-password"
-                :value="password" @input="password = ($event.target as HTMLInputElement).value"
+                :value="password"
+                @input="password = ($event.target as HTMLInputElement).value"
                 type="password"
-                class="ps-9"
+                class="ps-10"
                 autocomplete="current-password"
               />
             </div>
           </div>
           <p
             v-if="error"
-            class="flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            class="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             role="alert"
           >
             <Icon name="alert" />
             {{ error }}
           </p>
-          <Button type="submit" class="w-full" :disabled="loading">
-            <Icon name="login" />
+          <Button type="submit" size="lg" class="w-full" :disabled="loading">
+            <Icon :name="loading ? 'loader' : 'login'" :class="loading ? 'animate-spin' : ''" />
             {{ loading ? t('login.submitting') : t('login.submit') }}
           </Button>
         </form>
       </CardContent>
 
-      <CardFooter class="flex-col items-stretch gap-4">
+      <CardFooter class="flex-col items-stretch gap-4 border-t border-surface-border px-6 pb-8 pt-6 sm:px-8">
         <OAuthButtons :providers="providers" />
-        <p class="text-center text-sm text-muted-foreground">
+        <p class="text-center text-sm text-muted">
           {{ t('login.noAccount') }}
           <RouterLink to="/register" class="font-medium text-accent hover:underline">
             {{ t('login.createAccount') }}
