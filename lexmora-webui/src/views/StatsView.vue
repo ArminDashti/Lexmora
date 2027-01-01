@@ -4,6 +4,7 @@ import { api, type StatsResponse } from '../api/client'
 import Icon from '../components/Icon.vue'
 import { Badge } from '../components/ui/badge'
 import { Card } from '../components/ui/card'
+import ViewHeader from '../components/ViewHeader.vue'
 import { useI18n } from '../i18n'
 
 const { t } = useI18n()
@@ -37,53 +38,50 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6">
-    <h1 class="page-title">
-      <span class="page-title-icon" aria-hidden="true"><Icon name="stats" class="h-5 w-5" /></span>
-      {{ t('nav.stats') }}
-    </h1>
+    <ViewHeader icon="stats" :title="t('nav.stats')" />
 
-    <div v-if="loading" class="flex items-center gap-2 text-sm text-muted-foreground">
-      <Icon name="loader" class="animate-spin" />
-      {{ t('common.loading') }}
+    <div v-if="loading" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div v-for="n in 3" :key="n" class="skeleton h-24" />
     </div>
-    <div v-else-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+    <p
+      v-else-if="error"
+      class="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+      role="alert"
+    >
       <Icon name="alert" />
       {{ error }}
-    </div>
+    </p>
 
-    <Card v-else-if="stats" class="overflow-x-auto">
-      <table class="w-full text-start text-sm">
-        <thead class="border-b border-border bg-muted/50 text-muted-foreground">
-          <tr>
-            <th class="px-4 py-3 font-medium">{{ t('stats.period') }}</th>
-            <th v-for="cat in categories" :key="cat" class="px-4 py-3 font-medium">
-              {{ t(`stats.cat.${cat}`) }}
-            </th>
-            <th class="px-4 py-3 font-semibold">{{ t('stats.total') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="period in periods" :key="period" class="border-b border-border last:border-0">
-            <td class="px-4 py-3 font-medium text-foreground">{{ t(`stats.period.${period}`) }}</td>
-            <td
-              v-for="cat in categories"
-              :key="cat"
-              class="px-4 py-3 tabular-nums"
-              :class="stats[period][cat] ? 'text-foreground/80' : 'text-muted-foreground/50'"
-            >
-              {{ stats[period][cat] }}
-            </td>
-            <td class="px-4 py-3">
-              <Badge
-                variant="outline"
-                class="border-accent/40 font-semibold tabular-nums text-accent"
+    <Card v-else-if="stats" class="overflow-hidden p-0">
+      <div class="overflow-x-auto">
+        <table class="data-table text-start">
+          <thead>
+            <tr>
+              <th>{{ t('stats.period') }}</th>
+              <th v-for="cat in categories" :key="cat">{{ t(`stats.cat.${cat}`) }}</th>
+              <th class="text-end">{{ t('stats.total') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="period in periods" :key="period" class="hover:bg-muted/40">
+              <td class="font-medium text-foreground">{{ t(`stats.period.${period}`) }}</td>
+              <td
+                v-for="cat in categories"
+                :key="cat"
+                class="tabular-nums"
+                :class="stats[period][cat] ? 'text-foreground/80' : 'text-muted-foreground/50'"
               >
-                {{ stats[period].total }}
-              </Badge>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+                {{ stats[period][cat] }}
+              </td>
+              <td class="text-end">
+                <Badge variant="outline" class="border-accent/40 font-semibold tabular-nums text-accent">
+                  {{ stats[period].total }}
+                </Badge>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </Card>
   </div>
 </template>

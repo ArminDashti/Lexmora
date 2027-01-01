@@ -6,6 +6,7 @@ import { useI18n } from '../i18n'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
+import ViewHeader from '../components/ViewHeader.vue'
 import { Input } from '../components/ui/input'
 
 const { t } = useI18n()
@@ -93,39 +94,38 @@ function restart() {
 
 <template>
   <div class="space-y-6">
-    <h1 class="page-title">
-      <span class="page-title-icon" aria-hidden="true"><Icon name="answer" class="h-5 w-5" /></span>
-      {{ t('quiz.title') }}
-    </h1>
+    <ViewHeader icon="answer" :title="t('quiz.title')" />
 
-    <div v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+    <p
+      v-if="error"
+      class="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+      role="alert"
+    >
       <Icon name="alert" />
       {{ error }}
-    </div>
+    </p>
 
-    <Card v-if="phase === 'setup'" class="space-y-5 p-6">
-      <div class="w-full max-w-[12rem]">
-        <label for="quiz-count" class="mb-1.5 block text-sm text-muted-foreground">
-          {{ t('quiz.countLabel') }}
-        </label>
+    <Card v-if="phase === 'setup'" class="max-w-xl space-y-5 p-6">
+      <div>
+        <label for="quiz-count" class="field-label">{{ t('quiz.countLabel') }}</label>
         <Input
           id="quiz-count"
           :value="count"
           type="number"
           min="1"
           max="50"
-          class="tabular-nums"
+          class="w-full max-w-[12rem] tabular-nums"
           @input="count = Number(($event.target as HTMLInputElement).value)"
         />
       </div>
 
       <Button :disabled="loading" @click="startQuiz">
-        <Icon name="start" />
+        <Icon :name="loading ? 'loader' : 'start'" :class="loading ? 'animate-spin' : ''" />
         {{ loading ? t('quiz.starting') : t('quiz.start') }}
       </Button>
     </Card>
 
-    <Card v-else-if="phase === 'play' && current" class="space-y-5 p-6">
+    <Card v-else-if="phase === 'play' && current" class="mx-auto max-w-3xl space-y-6 p-5 sm:p-6">
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
           <Badge variant="secondary" class="tabular-nums">
@@ -135,27 +135,29 @@ function restart() {
         </div>
         <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div
-            class="h-full rounded-full bg-primary transition-all"
+            class="h-full rounded-full bg-primary transition-[width] duration-500 ease-smooth"
             :style="{ width: `${((index + 1) / questions.length) * 100}%` }"
           />
         </div>
       </div>
 
       <div>
-        <p class="mb-1.5 text-xs uppercase tracking-wide text-muted-foreground">{{ t('quiz.english') }}</p>
-        <div class="whitespace-pre-wrap rounded-md border border-border bg-muted/40 p-4 text-foreground">
+        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ t('quiz.english') }}</p>
+        <div
+          class="whitespace-pre-wrap rounded-xl border border-border bg-surface-raised/70 p-4 text-base leading-relaxed text-foreground"
+        >
           {{ current.prompt }}
         </div>
       </div>
 
       <div>
-        <p class="mb-1.5 text-xs uppercase tracking-wide text-muted-foreground">{{ t('quiz.persian') }}</p>
+        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ t('quiz.persian') }}</p>
         <div
-          class="min-h-[3.5rem] whitespace-pre-wrap rounded-md border p-4 transition-colors"
+          class="min-h-[4.5rem] whitespace-pre-wrap rounded-xl border p-4 text-base leading-relaxed transition-colors duration-200"
           :class="
             revealed
-              ? 'border-accent bg-accent/10 text-foreground'
-              : 'border-border bg-muted/30 text-muted-foreground'
+              ? 'border-accent/50 bg-accent/10 text-foreground'
+              : 'border-dashed border-border bg-muted/30 text-muted-foreground'
           "
           dir="rtl"
         >
@@ -166,7 +168,7 @@ function restart() {
       <div class="flex flex-wrap items-center justify-center gap-3">
         <Button
           variant="outline"
-          class="border-destructive/50 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
+          class="border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
           :disabled="deleting"
           @click="deleteCurrent"
         >
@@ -180,12 +182,12 @@ function restart() {
       </div>
     </Card>
 
-    <Card v-else-if="phase === 'done'" class="space-y-5 p-6 text-center">
-      <h2 class="flex items-center justify-center gap-2.5 text-xl font-semibold text-foreground">
-        <span class="page-title-icon" aria-hidden="true"><Icon name="finish" class="h-5 w-5" /></span>
-        {{ t('quiz.complete') }}
-      </h2>
-      <Button @click="restart">
+    <Card v-else-if="phase === 'done'" class="hx-rise mx-auto max-w-xl space-y-5 p-8 text-center">
+      <span class="empty-state-icon mx-auto" aria-hidden="true">
+        <Icon name="finish" class="h-6 w-6" />
+      </span>
+      <h2 class="text-xl font-semibold tracking-tight text-foreground">{{ t('quiz.complete') }}</h2>
+      <Button class="mx-auto" @click="restart">
         <Icon name="restart" />
         {{ t('quiz.restart') }}
       </Button>

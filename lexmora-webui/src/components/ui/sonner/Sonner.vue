@@ -32,9 +32,11 @@ onBeforeUnmount(() => {
     rich-colors
     :toast-options="{
       style: {
-        background: 'rgb(var(--card))',
-        color: 'rgb(var(--card-foreground))',
+        background: 'rgb(var(--popover))',
+        color: 'rgb(var(--popover-foreground))',
         border: '1px solid rgb(var(--border))',
+        borderRadius: 'calc(var(--radius) + 2px)',
+        boxShadow: 'var(--shadow-pop)',
       },
     }"
   />

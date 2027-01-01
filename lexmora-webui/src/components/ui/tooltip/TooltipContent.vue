@@ -13,10 +13,10 @@ const props = defineProps<{
   <TooltipPortal>
     <TooltipContent
       :side="props.side ?? 'right'"
-      :side-offset="props.sideOffset ?? 6"
+      :side-offset="props.sideOffset ?? 10"
       :class="
         cn(
-          'z-50 overflow-hidden rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md data-[state=delayed-open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0',
+          'z-50 overflow-hidden rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs font-medium text-popover-foreground shadow-pop data-[state=delayed-open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95',
           props.class,
         )
       "

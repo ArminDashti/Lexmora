@@ -7,9 +7,11 @@ import Icon from '../components/Icon.vue'
 import { HISTORY_TYPE_VALUES } from '../constants/historyTypes'
 import { formatLocalDateTime } from '../utils/datetime'
 import { useI18n } from '../i18n'
+import { cn } from '../lib/utils'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
+import ViewHeader from '../components/ViewHeader.vue'
 import { Input } from '../components/ui/input'
 
 const { t } = useI18n()
@@ -216,112 +218,118 @@ onUnmounted(() => {
 
 <template>
   <div class="space-y-6">
-    <h1 class="page-title">
-      <span class="page-title-icon" aria-hidden="true"><Icon name="history" class="h-5 w-5" /></span>
-      {{ t('nav.history') }}
-    </h1>
+    <ViewHeader icon="history" :title="t('nav.history')" />
 
-    <div v-if="error" class="flex items-center gap-1.5 text-sm text-danger" role="alert">
+    <p
+      v-if="error"
+      class="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+      role="alert"
+    >
       <Icon name="alert" />
       {{ error }}
-    </div>
+    </p>
 
-    <Card class="flex flex-wrap items-end gap-3 p-4">
-      <template v-if="showFilterFields">
-        <div class="flex min-w-0 flex-1 flex-nowrap items-end gap-3">
-          <div ref="typeMenuRoot" class="relative min-w-0 flex-[1.4]">
-            <label class="mb-1 block text-sm text-muted-foreground">{{ t('history.type') }}</label>
-            <Button
-              variant="outline"
-              class="h-10 w-full justify-between text-start font-normal"
-              @click="typeMenuOpen = !typeMenuOpen"
+    <Card v-if="showFilterFields" class="p-3 sm:p-4">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="relative min-w-[12rem] flex-1 sm:flex-none sm:w-52">
+          <label class="field-label mb-1 flex items-center gap-1.5">{{ t('history.type') }}</label>
+          <Button
+            variant="outline"
+            class="w-full justify-between font-normal"
+            @click="typeMenuOpen = !typeMenuOpen"
+          >
+            <span class="truncate">{{ typeFilterLabel }}</span>
+            <Icon name="chevronDown" :class="cn('text-muted-foreground transition-transform duration-200', { 'rotate-180': typeMenuOpen })" />
+          </Button>
+          <div
+            v-if="typeMenuOpen"
+            class="absolute z-30 mt-2 max-h-64 w-full min-w-[13rem] overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-pop"
+          >
+            <button
+              type="button"
+              class="mb-1 w-full rounded-lg px-2.5 py-2 text-start text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              @click="clearTypes"
             >
-              <span class="truncate">{{ typeFilterLabel }}</span>
-              <Icon name="chevronDown" class="text-muted-foreground" />
-            </Button>
-            <div
-              v-if="typeMenuOpen"
-              class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-border bg-popover p-2 text-popover-foreground shadow-lg"
+              {{ t('history.allTypes') }}
+            </button>
+            <label
+              v-for="typeValue in HISTORY_TYPE_VALUES"
+              :key="typeValue"
+              class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-secondary"
             >
-              <button
-                type="button"
-                class="mb-1 w-full rounded-sm px-2 py-1.5 text-start text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                @click="clearTypes"
-              >
-                {{ t('history.allTypes') }}
-              </button>
-              <label
-                v-for="typeValue in HISTORY_TYPE_VALUES"
-                :key="typeValue"
-                class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground hover:bg-secondary"
-              >
-                <input
-                  type="checkbox"
-                  role="switch"
-                  class="toggle-switch"
-                  :checked="typeFilters.includes(typeValue)"
-                  @change="toggleType(typeValue)"
-                />
-                {{ t(`historyType.${typeValue}`) }}
-              </label>
-            </div>
-          </div>
-          <div class="min-w-0 flex-1">
-            <label class="mb-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Icon name="calendar" />
-              {{ t('history.from') }}
+              {{ t(`historyType.${typeValue}`) }}
+              <input
+                type="checkbox"
+                role="switch"
+                class="toggle-switch"
+                :checked="typeFilters.includes(typeValue)"
+                @change="toggleType(typeValue)"
+              />
             </label>
-            <Input
-              type="date"
-              class="h-10 min-w-0"
-              :value="fromDate"
-              @change="fromDate = ($event.target as HTMLInputElement).value; load(true)"
-            />
           </div>
-          <div class="min-w-0 flex-1">
-            <label class="mb-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Icon name="calendar" />
-              {{ t('history.to') }}
-            </label>
-            <Input
-              type="date"
-              class="h-10 min-w-0"
-              :value="toDate"
-              @change="toDate = ($event.target as HTMLInputElement).value; load(true)"
-            />
-          </div>
+        </div>
+
+        <div class="min-w-[9rem] flex-1 sm:flex-none sm:w-40">
+          <label class="field-label mb-1 flex items-center gap-1.5">
+            <Icon name="calendar" class="h-3.5 w-3.5 text-muted" />
+            {{ t('history.from') }}
+          </label>
+          <Input
+            type="date"
+            class="min-w-0"
+            :value="fromDate"
+            @change="fromDate = ($event.target as HTMLInputElement).value; load(true)"
+          />
+        </div>
+
+        <div class="min-w-[9rem] flex-1 sm:flex-none sm:w-40">
+          <label class="field-label mb-1 flex items-center gap-1.5">
+            <Icon name="calendar" class="h-3.5 w-3.5 text-muted" />
+            {{ t('history.to') }}
+          </label>
+          <Input
+            type="date"
+            class="min-w-0"
+            :value="toDate"
+            @change="toDate = ($event.target as HTMLInputElement).value; load(true)"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:ms-auto">
           <Button
             v-if="fromDate || toDate || typeFilters.length"
             variant="ghost"
-            class="h-10 shrink-0 text-muted-foreground hover:text-foreground"
             @click="clearFilters"
           >
             <Icon name="clear" />
             {{ t('history.clearFilters') }}
           </Button>
+          <Button variant="ghost" @click="showResultColumn = !showResultColumn">
+            <Icon name="filter" />
+            {{ showResultColumn ? t('history.hideResult') : t('history.showResult') }}
+          </Button>
+          <Button
+            variant="destructive"
+            :disabled="!someChecked || deleting"
+            @click="removeChecked"
+          >
+            <Icon name="delete" />
+            {{ deleting ? t('common.deleting') : t('common.delete') }}
+            <span
+              v-if="someChecked"
+              class="ms-1 rounded-full bg-white/20 px-1.5 text-[0.7rem] font-semibold tabular-nums"
+            >
+              {{ checkedIds.size }}
+            </span>
+          </Button>
         </div>
-      </template>
-      <Button variant="ghost" class="h-10 shrink-0" @click="showResultColumn = !showResultColumn">
-        <Icon name="filter" />
-        {{
-          showResultColumn ? t('history.hideResult') : t('history.showResult')
-        }}
-      </Button>
-      <Button
-        variant="destructive"
-        class="ms-auto h-10 shrink-0"
-        :disabled="!someChecked || deleting"
-        @click="removeChecked"
-      >
-        <Icon name="delete" />
-        {{ deleting ? t('common.deleting') : t('common.delete') }}
-      </Button>
+      </div>
     </Card>
 
     <Card class="overflow-hidden p-0">
       <div class="overflow-x-auto">
-        <table class="w-full text-center text-sm [&_td]:align-middle [&_th]:align-middle">
-          <thead class="border-b border-border bg-muted/50 text-muted-foreground">
+        <table class="data-table text-center">
+          <thead>
             <tr>
               <th class="w-10 px-4 py-3">
                 <input
@@ -333,23 +341,23 @@ onUnmounted(() => {
                   @change="toggleSelectAll"
                 />
               </th>
-              <th class="cursor-pointer px-4 py-3 font-medium hover:text-foreground" @click="toggleSort('type')">
+              <th class="cursor-pointer transition-colors hover:text-foreground" @click="toggleSort('type')">
                 <span class="inline-flex items-center gap-1">
                   {{ t('common.type') }}
                   <Icon :name="sortIcon('type')" class="h-3.5 w-3.5" />
                 </span>
               </th>
-              <th class="cursor-pointer px-4 py-3 font-medium hover:text-foreground" @click="toggleSort('mode')">
+              <th class="cursor-pointer transition-colors hover:text-foreground" @click="toggleSort('mode')">
                 <span class="inline-flex items-center gap-1">
                   {{ t('transform.mode') }}
                   <Icon :name="sortIcon('mode')" class="h-3.5 w-3.5" />
                 </span>
               </th>
-              <th class="px-4 py-3 font-medium">{{ t('common.input') }}</th>
-              <th v-if="showResultColumn" class="px-4 py-3 font-medium">{{ t('common.result') }}</th>
+              <th>{{ t('common.input') }}</th>
+              <th v-if="showResultColumn">{{ t('common.result') }}</th>
               <th
                 v-if="showModelColumn"
-                class="cursor-pointer px-4 py-3 font-medium hover:text-foreground"
+                class="cursor-pointer transition-colors hover:text-foreground"
                 @click="toggleSort('model')"
               >
                 <span class="inline-flex items-center gap-1">
@@ -357,37 +365,40 @@ onUnmounted(() => {
                   <Icon :name="sortIcon('model')" class="h-3.5 w-3.5" />
                 </span>
               </th>
-              <th class="cursor-pointer px-4 py-3 font-medium hover:text-foreground" @click="toggleSort('datetime')">
+              <th class="cursor-pointer transition-colors hover:text-foreground" @click="toggleSort('datetime')">
                 <span class="inline-flex items-center gap-1">
                   {{ t('history.datetime') }}
                   <Icon :name="sortIcon('datetime')" class="h-3.5 w-3.5" />
                 </span>
               </th>
-              <th class="px-4 py-3 font-medium">{{ t('feedback.title') }}</th>
-              <th class="px-4 py-3"></th>
+              <th>{{ t('feedback.title') }}</th>
+              <th class="w-12"></th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="tableColspan" class="px-4 py-8 text-center text-muted-foreground">
-                <span class="inline-flex items-center gap-2">
+              <td :colspan="tableColspan" class="px-4 py-12">
+                <span class="inline-flex items-center gap-2 text-sm text-muted-foreground">
                   <Icon name="loader" class="animate-spin" />
                   {{ t('common.loading') }}
                 </span>
               </td>
             </tr>
             <tr v-else-if="items.length === 0">
-              <td :colspan="tableColspan" class="px-4 py-8 text-center text-muted-foreground">
-                <span class="flex flex-col items-center gap-2">
-                  <Icon name="history" class="h-8 w-8 opacity-60" />
-                  {{ t('history.noHistory') }}
-                </span>
+              <td :colspan="tableColspan" class="px-4 py-0">
+                <div class="empty-state">
+                  <span class="empty-state-icon" aria-hidden="true">
+                    <Icon name="history" class="h-6 w-6" />
+                  </span>
+                  <span class="empty-state-title">{{ t('history.noHistory') }}</span>
+                </div>
               </td>
             </tr>
             <tr
               v-for="item in items"
               :key="item.id"
-              class="cursor-pointer border-b border-border transition-colors hover:bg-muted/50"
+              class="cursor-pointer hover:bg-accent/[0.06]"
+              :class="{ 'bg-accent/[0.08]': checkedIds.has(item.id) }"
               @click="selected = item"
             >
               <td class="px-4 py-3" @click.stop>
@@ -399,7 +410,7 @@ onUnmounted(() => {
                 />
               </td>
               <td class="px-4 py-3">
-                <Badge variant="secondary" class="font-normal">
+                <Badge variant="secondary" class="font-medium">
                   <span class="table-cell-truncate block max-w-40">{{ item.type_display }}</span>
                 </Badge>
               </td>
@@ -417,15 +428,21 @@ onUnmounted(() => {
                 }}</span>
               </td>
               <td v-if="showModelColumn" class="px-4 py-3">
-                <span class="table-cell-truncate block">{{ item.model }}</span>
+                <span class="table-cell-truncate block text-xs text-muted">{{ item.model }}</span>
               </td>
-              <td class="px-4 py-3 whitespace-nowrap">{{ displayDate(item) }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-xs text-muted">{{ displayDate(item) }}</td>
               <td class="px-4 py-3">
-                <span class="inline-flex items-center gap-2 whitespace-nowrap text-muted-foreground">
-                  <span class="inline-flex items-center" :class="{ 'text-accent': item.my_reaction === 1 }">
+                <span class="inline-flex items-center gap-2 text-muted-foreground">
+                  <span
+                    class="inline-flex items-center"
+                    :class="{ 'text-accent': item.my_reaction === 1 }"
+                  >
                     <Icon name="like" />
                   </span>
-                  <span class="inline-flex items-center" :class="{ 'text-danger': item.my_reaction === -1 }">
+                  <span
+                    class="inline-flex items-center"
+                    :class="{ 'text-danger': item.my_reaction === -1 }"
+                  >
                     <Icon name="dislike" />
                   </span>
                 </span>
@@ -434,7 +451,7 @@ onUnmounted(() => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  class="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  class="h-8 w-8 text-muted hover:bg-destructive/10 hover:text-destructive"
                   :title="t('common.delete')"
                   @click="remove(item.id, $event)"
                 >

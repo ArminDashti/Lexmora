@@ -1,7 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-// Helix theme tokens (helix-webui/src/index.css) ported to Tailwind v3,
-// extended with the shadcn-vue token set. Both resolve from CSS vars defined
-// per [data-theme] in src/style.css, so light/dark switching needs no class rewrites.
+// Design tokens live in src/style.css per [data-theme]; both the legacy
+// surface/ink tokens and the shadcn-vue token set resolve from CSS vars.
 import animate from 'tailwindcss-animate'
 
 export default {
@@ -14,8 +13,12 @@ export default {
         sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
         geek: ['"Share Tech Mono"', 'ui-monospace', 'monospace'],
       },
+      boxShadow: {
+        card: 'var(--shadow-card)',
+        pop: 'var(--shadow-pop)',
+      },
       colors: {
-        // --- Helix tokens (unchanged) ---
+        // --- legacy / Helix tokens ---
         surface: {
           DEFAULT: 'rgb(var(--color-paper) / <alpha-value>)',
           raised: 'rgb(var(--color-fog) / <alpha-value>)',
@@ -63,6 +66,9 @@ export default {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+      },
+      transitionTimingFunction: {
+        smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

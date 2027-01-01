@@ -29,9 +29,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-background px-4">
-    <Card class="w-full max-w-sm">
-      <CardContent class="flex items-center justify-center gap-2.5 p-6 text-sm text-muted-foreground">
+  <div class="flex min-h-screen items-center justify-center px-4">
+    <Card class="w-full max-w-sm p-0">
+      <CardContent class="flex items-center justify-center gap-3 p-8 text-sm text-muted">
         <Icon name="loader" class="h-5 w-5 animate-spin text-accent" />
         {{ t('authCallback.signingIn') }}
       </CardContent>
